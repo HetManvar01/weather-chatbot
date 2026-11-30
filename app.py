@@ -4,14 +4,15 @@ import datetime
 import urllib.parse
 import re
 import io
+import os
 from deep_translator import GoogleTranslator
 from gtts import gTTS
 
 # =============================================================================
-# 1. PAGE CONFIGURATION & METADATA
+# 1. PAGE CONFIGURATION
 # =============================================================================
 st.set_page_config(
-    page_title="Weather Intelligence AI",
+    page_title="Weather Chatbot",
     page_icon="🌦️",
     layout="wide",
     initial_sidebar_state="expanded"
@@ -19,14 +20,12 @@ st.set_page_config(
 
 # =============================================================================
 # 2. DESIGN SYSTEM & PROFESSIONAL UI STYLING (CSS)
-# Crafted by Software Engineer & UI/UX Designer
-# Addresses all whitespace, alignment, typography, and card aesthetic issues
+# Clean spacing, balanced margins, modern glassmorphism dark aesthetic
 # =============================================================================
 st.markdown("""
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
 
-    /* Global Root Variables */
     :root {
         --bg-main: #0a0f1d;
         --bg-card: rgba(17, 26, 46, 0.85);
@@ -37,22 +36,18 @@ st.markdown("""
         --text-secondary: #94a3b8;
         --accent-cyan: #38bdf8;
         --accent-blue: #3b82f6;
-        --accent-emerald: #10b981;
-        --accent-amber: #f59e0b;
-        --accent-rose: #f43f5e;
     }
 
-    /* Overall Application Background */
     .stApp {
         background: radial-gradient(circle at 50% 0%, #111e38 0%, #080d1a 75%, #050811 100%);
         color: var(--text-primary);
         font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
     }
 
-    /* Streamlit Main Container Spacing Fix - Eliminates excessive top/bottom gaps */
+    /* Streamlit Main Container Spacing Fix */
     div.block-container {
-        padding-top: 1.8rem !important;
-        padding-bottom: 4rem !important;
+        padding-top: 1.5rem !important;
+        padding-bottom: 3.5rem !important;
         max-width: 950px !important;
         margin: 0 auto !important;
     }
@@ -61,43 +56,27 @@ st.markdown("""
     [data-testid="stSidebar"] {
         background-color: #070c17 !important;
         border-right: 1px solid rgba(255, 255, 255, 0.06) !important;
-        padding-top: 1rem !important;
     }
     [data-testid="stSidebar"] div.block-container {
-        padding-top: 1.5rem !important;
-        padding-left: 1.2rem !important;
-        padding-right: 1.2rem !important;
+        padding-top: 1.2rem !important;
+        padding-left: 1.1rem !important;
+        padding-right: 1.1rem !important;
     }
 
-    /* App Header Banner */
+    /* App Header Banner - Clean and minimalist (No extra copilot badge) */
     .app-header {
         background: linear-gradient(135deg, rgba(20, 33, 61, 0.7) 0%, rgba(13, 21, 38, 0.7) 100%);
         border: 1px solid var(--border-subtle);
-        border-radius: 18px;
-        padding: 1.4rem 1.8rem;
-        margin-bottom: 1.5rem;
-        box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+        border-radius: 16px;
+        padding: 1.2rem 1.6rem;
+        margin-bottom: 1.4rem;
+        box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.5);
         backdrop-filter: blur(12px);
     }
-    .header-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        background: rgba(56, 189, 248, 0.12);
-        color: var(--accent-cyan);
-        border: 1px solid rgba(56, 189, 248, 0.25);
-        border-radius: 9999px;
-        padding: 3px 12px;
-        font-size: 0.75rem;
-        font-weight: 600;
-        letter-spacing: 0.5px;
-        text-transform: uppercase;
-        margin-bottom: 8px;
-    }
     .header-title {
-        font-size: 1.85rem;
+        font-size: 1.9rem;
         font-weight: 700;
-        background: linear-gradient(135deg, #ffffff 0%, #bae6fd 100%);
+        background: linear-gradient(135deg, #ffffff 0%, #38bdf8 100%);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
         margin: 0;
@@ -105,8 +84,8 @@ st.markdown("""
     }
     .header-subtitle {
         color: var(--text-secondary);
-        font-size: 0.92rem;
-        margin-top: 6px;
+        font-size: 0.9rem;
+        margin-top: 5px;
         margin-bottom: 0;
     }
 
@@ -114,17 +93,11 @@ st.markdown("""
     .stChatMessage {
         background-color: var(--bg-card) !important;
         border: 1px solid var(--border-subtle) !important;
-        border-radius: 16px !important;
-        padding: 16px 20px !important;
-        margin-bottom: 14px !important;
+        border-radius: 15px !important;
+        padding: 15px 18px !important;
+        margin-bottom: 12px !important;
         box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25) !important;
         backdrop-filter: blur(10px) !important;
-    }
-    [data-testid="stChatMessageAvatarUser"] {
-        background: linear-gradient(135deg, #3b82f6, #1d4ed8) !important;
-    }
-    [data-testid="stChatMessageAvatarAssistant"] {
-        background: linear-gradient(135deg, #0284c7, #0369a1) !important;
     }
 
     /* Metric Dashboard Grid inside Assistant Response */
@@ -132,13 +105,13 @@ st.markdown("""
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
         gap: 10px;
-        margin: 12px 0 16px 0;
+        margin: 10px 0 14px 0;
     }
     .metric-pill {
         background: rgba(14, 23, 42, 0.75);
         border: 1px solid rgba(255, 255, 255, 0.08);
         border-radius: 12px;
-        padding: 10px 12px;
+        padding: 9px 12px;
         text-align: center;
         transition: transform 0.15s ease, border-color 0.15s ease;
     }
@@ -154,19 +127,19 @@ st.markdown("""
         font-weight: 600;
     }
     .metric-value {
-        font-size: 1.25rem;
+        font-size: 1.22rem;
         font-weight: 700;
         color: var(--accent-cyan);
         font-family: 'JetBrains Mono', monospace;
-        margin-top: 3px;
+        margin-top: 2px;
     }
 
-    /* Forecast Sub-table Cards */
+    /* Forecast Timeline Cards */
     .forecast-grid {
         display: flex;
         gap: 8px;
         overflow-x: auto;
-        padding-bottom: 8px;
+        padding-bottom: 6px;
         margin: 10px 0 14px 0;
     }
     .forecast-card {
@@ -186,7 +159,7 @@ st.markdown("""
         font-size: 1rem;
         font-weight: 700;
         color: #f1f5f9;
-        margin: 4px 0;
+        margin: 3px 0;
     }
     .forecast-desc {
         font-size: 0.7rem;
@@ -200,16 +173,16 @@ st.markdown("""
     .audio-player-card {
         background: linear-gradient(135deg, rgba(14, 26, 49, 0.9) 0%, rgba(9, 17, 34, 0.9) 100%);
         border: 1px solid rgba(56, 189, 248, 0.25);
-        border-radius: 14px;
-        padding: 12px 16px;
-        margin-top: 14px;
+        border-radius: 12px;
+        padding: 10px 14px;
+        margin-top: 12px;
     }
     .audio-header {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        margin-bottom: 8px;
-        font-size: 0.85rem;
+        margin-bottom: 6px;
+        font-size: 0.82rem;
         color: var(--accent-cyan);
         font-weight: 600;
     }
@@ -218,7 +191,7 @@ st.markdown("""
         border: 1px solid rgba(56, 189, 248, 0.3);
         border-radius: 6px;
         padding: 2px 8px;
-        font-size: 0.75rem;
+        font-size: 0.72rem;
     }
 
     /* Notice / Alert Cards */
@@ -233,38 +206,29 @@ st.markdown("""
         align-items: center;
         gap: 10px;
     }
-    .status-card-info {
-        background-color: rgba(14, 36, 68, 0.8) !important;
-        border: 1px solid #1e40af !important;
-        color: #93c5fd !important;
-        border-radius: 12px;
-        padding: 12px 16px;
-        margin: 10px 0;
-    }
 
-    /* Sidebar Buttons (Quick Prompts) */
+    /* Quick Question Buttons */
     .stButton > button {
         background: #0f192e !important;
         color: #bae6fd !important;
         border: 1px solid #1e3a6a !important;
-        border-radius: 12px !important;
-        padding: 8px 14px !important;
-        font-size: 0.84rem !important;
+        border-radius: 10px !important;
+        padding: 7px 12px !important;
+        font-size: 0.82rem !important;
         font-weight: 500 !important;
         width: 100% !important;
         text-align: left !important;
         transition: all 0.2s ease !important;
-        margin-bottom: 4px !important;
+        margin-bottom: 2px !important;
     }
     .stButton > button:hover {
         background: #1e3a6a !important;
         color: #ffffff !important;
         border-color: #38bdf8 !important;
-        box-shadow: 0 4px 12px rgba(56, 189, 248, 0.2) !important;
-        transform: translateY(-1px) !important;
+        box-shadow: 0 4px 10px rgba(56, 189, 248, 0.2) !important;
     }
 
-    /* Chat Input Bar Fix */
+    /* Chat Input Bar */
     [data-testid="stChatInput"] {
         border-radius: 14px !important;
         border: 1px solid #1e3a6a !important;
@@ -278,8 +242,7 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # =============================================================================
-# 3. MULTILINGUAL DICTIONARY & VOICE ENGINE CODES
-# Full support for Gujarati, Hindi, English, French, and Spanish
+# 3. MULTILINGUAL SUPPORT (GUJARATI, HINDI, ENGLISH, FRENCH, SPANISH)
 # =============================================================================
 LANGUAGES = {
     "English": {"code": "en", "native": "English", "flag": "🇬🇧"},
@@ -290,18 +253,13 @@ LANGUAGES = {
 }
 
 # =============================================================================
-# 4. BULLETPROOF TRANSLATION SYSTEM (NEVER THROWS "SERVICE BUSY")
-# Triple-layer fallback: Google Chrome Client GTX -> deep-translator -> MyMemory
+# 4. BULLETPROOF TRANSLATION (NO "SERVICE BUSY" EVER)
 # =============================================================================
 def translate_to_language(text: str, target_code: str) -> str:
-    """
-    Translates text with 100% reliability on Streamlit Cloud servers.
-    Bypasses AWS IP restrictions using Chrome's public gateway (client=gtx).
-    """
     if not text or target_code == "en":
         return text
 
-    # Layer 1: Google Chrome Direct Client Endpoint (Fastest, No API key, Never blocked)
+    # Layer 1: Google Chrome Direct Client Endpoint
     try:
         url = f"https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl={target_code}&dt=t&q={urllib.parse.quote(text)}"
         headers = {
@@ -325,7 +283,7 @@ def translate_to_language(text: str, target_code: str) -> str:
     except Exception:
         pass
 
-    # Layer 3: deep-translator (MyMemoryTranslator independent backup)
+    # Layer 3: deep-translator (MyMemoryTranslator)
     try:
         from deep_translator import MyMemoryTranslator
         translated = MyMemoryTranslator(source="en", target=target_code).translate(text)
@@ -340,11 +298,7 @@ def translate_to_language(text: str, target_code: str) -> str:
 # 5. VOICE AUDIO SYNTHESIS (gTTS) - SPEAKS IN ANY SELECTED LANGUAGE
 # =============================================================================
 def generate_voice_audio(text: str, lang_code: str) -> bytes:
-    """
-    Synthesizes speech in the exact selected language (gu, hi, fr, es, en).
-    """
     try:
-        # Clean text from markdown formatting, emojis, bullets, and symbols
         clean = re.sub(r'[*#_`\[\]()>-]', ' ', text)
         clean = re.sub(r'http\S+|www\S+', '', clean)
         clean = re.sub(r'[^\w\s,.\'?!।\u0A80-\u0AFF\u0900-\u097F]', '', clean, flags=re.UNICODE)
@@ -353,7 +307,6 @@ def generate_voice_audio(text: str, lang_code: str) -> bytes:
         if not clean.strip():
             return None
 
-        # Synthesize via gTTS in the requested target language
         tts = gTTS(text=clean, lang=lang_code, slow=False)
         audio_stream = io.BytesIO()
         tts.write_to_fp(audio_stream)
@@ -363,8 +316,7 @@ def generate_voice_audio(text: str, lang_code: str) -> bytes:
         return None
 
 # =============================================================================
-# 6. SMART NLP CITY EXTRACTION
-# Fixes "Risk Of Thunderstorm" bug by filtering weather stopwords & prepositions
+# 6. SMART CITY EXTRACTION (HANDLES NATURAL QUERIES)
 # =============================================================================
 WEATHER_STOPWORDS = {
     "is", "are", "was", "were", "will", "would", "can", "could", "should", "at", "in", "on", "for", "to", "of",
@@ -383,11 +335,6 @@ WEATHER_STOPWORDS = {
 }
 
 def extract_city(query: str) -> str:
-    """
-    Extracts true city name from queries like:
-    - 'Is Chennai at risk of thunderstorm this week?' -> 'Chennai'
-    - 'Will it rain tomorrow in Rajkot?' -> 'Rajkot'
-    """
     # 1. Match prepositions: "in <City>", "at <City>", "for <City>"
     matches = re.findall(r'\b(?:in|at|for|around|near|of)\s+([A-Za-z\s]+)', query, flags=re.IGNORECASE)
     for m in matches:
@@ -406,79 +353,165 @@ def extract_city(query: str) -> str:
     return ""
 
 # =============================================================================
-# 7. OPENWEATHERMAP WEATHER & FORECAST DATA FETCHER
+# 7. DUAL-ENGINE WEATHER FETCHER (OPENWEATHERMAP + OPEN-METEO FALLBACK)
+# Ensures Ahmedabad, Rajkot, Chennai, etc. NEVER fail even with missing/invalid key
 # =============================================================================
-def fetch_weather(city: str, api_key: str):
-    base_url = "https://api.openweathermap.org/data/2.5"
-    
-    # Current weather
-    curr_res = requests.get(f"{base_url}/weather?q={city}&appid={api_key}&units=metric", timeout=10)
-    if curr_res.status_code != 200:
-        return None, None, curr_res.json().get("message", "City not found")
-    current_data = curr_res.json()
+WMO_CODES = {
+    0: "Clear sky", 1: "Mainly clear", 2: "Partly cloudy", 3: "Overcast",
+    45: "Foggy", 48: "Depositing rime fog",
+    51: "Light drizzle", 53: "Moderate drizzle", 55: "Dense drizzle",
+    61: "Slight rain", 63: "Moderate rain", 65: "Heavy rain",
+    71: "Slight snow", 73: "Moderate snow", 75: "Heavy snow",
+    80: "Slight rain showers", 81: "Moderate rain showers", 82: "Violent rain showers",
+    95: "Thunderstorm", 96: "Thunderstorm with hail", 99: "Severe thunderstorm with hail"
+}
 
-    # 5-Day forecast
-    fore_res = requests.get(f"{base_url}/forecast?q={city}&appid={api_key}&units=metric", timeout=10)
-    forecast_data = fore_res.json() if fore_res.status_code == 200 else None
+def fetch_weather_unified(city: str, api_key: str):
+    """
+    1. Tries OpenWeatherMap first if api_key is present and active.
+    2. If OpenWeatherMap returns 401 or fails, automatically uses Open-Meteo
+       so the user NEVER gets an error!
+    """
+    # 1. Try OpenWeatherMap if key is provided
+    if api_key and len(api_key.strip()) > 10:
+        try:
+            base_url = "https://api.openweathermap.org/data/2.5"
+            curr_res = requests.get(f"{base_url}/weather?q={city}&appid={api_key.strip()}&units=metric", timeout=6)
+            if curr_res.status_code == 200:
+                current_data = curr_res.json()
+                fore_res = requests.get(f"{base_url}/forecast?q={city}&appid={api_key.strip()}&units=metric", timeout=6)
+                forecast_data = fore_res.json() if fore_res.status_code == 200 else None
+                return "owm", current_data, forecast_data, None
+        except Exception:
+            pass
 
-    return current_data, forecast_data, None
+    # 2. Automatic Seamless Fallback: Open-Meteo (Always Free, 100% Reliable)
+    try:
+        geo_url = f"https://geocoding-api.open-meteo.com/v1/search?name={urllib.parse.quote(city)}&count=1&language=en&format=json"
+        geo_res = requests.get(geo_url, timeout=6)
+        if geo_res.status_code == 200:
+            geo_data = geo_res.json()
+            if "results" in geo_data and len(geo_data["results"]) > 0:
+                loc = geo_data["results"][0]
+                lat, lon = loc["latitude"], loc["longitude"]
+                resolved_city = loc.get("name", city)
+                country = loc.get("country_code", loc.get("country", ""))
+
+                # Fetch comprehensive weather
+                weather_url = (
+                    f"https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}"
+                    f"&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m"
+                    f"&hourly=temperature_2m,weather_code,precipitation_probability,precipitation"
+                    f"&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum"
+                    f"&timezone=auto"
+                )
+                w_res = requests.get(weather_url, timeout=6)
+                if w_res.status_code == 200:
+                    w_data = w_res.json()
+                    w_data["custom_city"] = resolved_city
+                    w_data["custom_country"] = country
+                    return "open-meteo", w_data, None, None
+    except Exception as e:
+        return None, None, None, str(e)
+
+    return None, None, None, f"City not found: {city}. Please check the city spelling."
 
 # =============================================================================
 # 8. WEATHER INTELLIGENCE ANALYSIS & REASONING
 # =============================================================================
-def build_weather_analysis(query: str, current_data: dict, forecast_data: dict) -> dict:
+def build_weather_analysis(query: str, engine: str, current_data: dict, forecast_data: dict) -> dict:
     q_lower = query.lower()
-    city_name = current_data.get("name", "")
-    country = current_data.get("sys", {}).get("country", "")
-    temp = round(current_data.get("main", {}).get("temp", 0), 1)
-    feels_like = round(current_data.get("main", {}).get("feels_like", 0), 1)
-    humidity = current_data.get("main", {}).get("humidity", 0)
-    wind_speed = current_data.get("wind", {}).get("speed", 0)
-    condition = current_data.get("weather", [{}])[0].get("description", "Clear").title()
 
-    # Analyze 5-day forecast
-    has_thunderstorm = False
-    has_rain = False
-    rain_volume = 0.0
-    forecast_cards = []
+    if engine == "open-meteo":
+        city_name = current_data.get("custom_city", "City")
+        country = current_data.get("custom_country", "")
+        curr = current_data.get("current", {})
+        temp = round(curr.get("temperature_2m", 0), 1)
+        feels_like = round(curr.get("apparent_temperature", temp), 1)
+        humidity = curr.get("relative_humidity_2m", 0)
+        wind_speed = round(curr.get("wind_speed_10m", 0), 1)
+        wmo_code = curr.get("weather_code", 0)
+        condition = WMO_CODES.get(wmo_code, "Clear")
 
-    if forecast_data and "list" in forecast_data:
-        for idx, item in enumerate(forecast_data["list"]):
-            dt_txt = item.get("dt_txt", "")
-            f_temp = round(item.get("main", {}).get("temp", 0), 1)
-            w_info = item.get("weather", [{}])[0]
-            f_main = w_info.get("main", "").lower()
-            f_desc = w_info.get("description", "").title()
+        # 5-day / hourly forecast inspect
+        has_thunderstorm = False
+        has_rain = False
+        rain_volume = 0.0
+        forecast_cards = []
 
-            if "thunderstorm" in f_main:
+        daily = current_data.get("daily", {})
+        daily_codes = daily.get("weather_code", [])
+        daily_rain = daily.get("precipitation_sum", [])
+        for c in daily_codes:
+            if c in [95, 96, 99]:
                 has_thunderstorm = True
-            if "rain" in f_main or "drizzle" in f_main:
+            if c in [51, 53, 55, 61, 63, 65, 80, 81, 82]:
                 has_rain = True
-                if "rain" in item and "3h" in item["rain"]:
-                    rain_volume += item["rain"]["3h"]
+        for r in daily_rain:
+            rain_volume += r or 0.0
 
-            # Save first 5 slots for visual timeline
-            if idx < 5:
-                time_label = dt_txt.split(" ")[1][:5] if " " in dt_txt else dt_txt
-                forecast_cards.append({
-                    "time": time_label,
-                    "date": dt_txt.split(" ")[0],
-                    "temp": f_temp,
-                    "desc": f_desc
-                })
+        hourly = current_data.get("hourly", {})
+        times = hourly.get("time", [])[:8:2]  # Next 4 intervals
+        temps = hourly.get("temperature_2m", [])[:8:2]
+        codes = hourly.get("weather_code", [])[:8:2]
+        for t, temp_val, code_val in zip(times, temps, codes):
+            label = t.split("T")[1][:5] if "T" in t else t
+            forecast_cards.append({
+                "time": label,
+                "temp": round(temp_val, 1),
+                "desc": WMO_CODES.get(code_val, "Clear")
+            })
+
+    else:
+        # OpenWeatherMap data format
+        city_name = current_data.get("name", "")
+        country = current_data.get("sys", {}).get("country", "")
+        temp = round(current_data.get("main", {}).get("temp", 0), 1)
+        feels_like = round(current_data.get("main", {}).get("feels_like", 0), 1)
+        humidity = current_data.get("main", {}).get("humidity", 0)
+        wind_speed = current_data.get("wind", {}).get("speed", 0)
+        condition = current_data.get("weather", [{}])[0].get("description", "Clear").title()
+
+        has_thunderstorm = False
+        has_rain = False
+        rain_volume = 0.0
+        forecast_cards = []
+
+        if forecast_data and "list" in forecast_data:
+            for idx, item in enumerate(forecast_data["list"]):
+                dt_txt = item.get("dt_txt", "")
+                f_temp = round(item.get("main", {}).get("temp", 0), 1)
+                w_info = item.get("weather", [{}])[0]
+                f_main = w_info.get("main", "").lower()
+                f_desc = w_info.get("description", "").title()
+
+                if "thunderstorm" in f_main:
+                    has_thunderstorm = True
+                if "rain" in f_main or "drizzle" in f_main:
+                    has_rain = True
+                    if "rain" in item and "3h" in item["rain"]:
+                        rain_volume += item["rain"]["3h"]
+
+                if idx < 5:
+                    time_label = dt_txt.split(" ")[1][:5] if " " in dt_txt else dt_txt
+                    forecast_cards.append({
+                        "time": time_label,
+                        "temp": f_temp,
+                        "desc": f_desc
+                    })
 
     # Query Intent 1: Thunderstorm
-    if any(k in q_lower for k in ["thunderstorm", "storm", "lightning", "risk"]):
+    if any(k in q_lower for k in ["thunderstorm", "storm", "lightning", "risk", "વાવાઝોડું", "तूफान"]):
         if has_thunderstorm:
             narrative = (
                 f"Thunderstorm Alert for {city_name}, {country}: "
-                f"Looking at the 5-day meteorological forecast, there is an active risk of thunderstorms with lightning and heavy showers. "
+                f"Looking at the meteorological forecast, there is an active risk of thunderstorms with lightning and heavy showers. "
                 f"Current temperature is {temp}°C with {humidity}% humidity. Please exercise caution and remain indoors during storm hours."
             )
         else:
             narrative = (
                 f"Clear forecast for {city_name}, {country}: "
-                f"No major risk of thunderstorms is detected in the upcoming 5-day forecast. "
+                f"No major risk of thunderstorms detected in the upcoming forecast. "
                 f"Current skies are {condition} with a temperature of {temp}°C (feels like {feels_like}°C) and wind speeds around {wind_speed} m/s."
             )
 
@@ -487,7 +520,7 @@ def build_weather_analysis(query: str, current_data: dict, forecast_data: dict) 
         if has_rain:
             narrative = (
                 f"Rain Forecast for {city_name}, {country}: "
-                f"Precipitation is expected during the forecast period with an estimated cumulative rainfall of {round(rain_volume, 1)} mm. "
+                f"Precipitation is expected with estimated cumulative rainfall of {round(rain_volume, 1)} mm. "
                 f"Current conditions are {condition} at {temp}°C with {humidity}% humidity. Remember to carry an umbrella!"
             )
         else:
@@ -495,6 +528,14 @@ def build_weather_analysis(query: str, current_data: dict, forecast_data: dict) 
                 f"No significant rain expected in {city_name}, {country} over the upcoming forecast period. "
                 f"Skies are mostly showing {condition}. Current temperature is {temp}°C with gentle winds at {wind_speed} m/s."
             )
+
+    # Query Intent 3: Temperature / Heat
+    elif any(k in q_lower for k in ["temperature", "hot", "cold", "heat", "heatwave", "તાપમાન", "ગરમી", "ઠંડી"]):
+        narrative = (
+            f"Temperature report for {city_name}, {country}: "
+            f"The current temperature is {temp}°C with a 'feels-like' index of {feels_like}°C. "
+            f"Relative humidity is {humidity}% and sky condition is {condition}."
+        )
 
     # General Weather Summary
     else:
@@ -517,16 +558,23 @@ def build_weather_analysis(query: str, current_data: dict, forecast_data: dict) 
     }
 
 # =============================================================================
-# 9. SIDEBAR CONFIGURATION
+# 9. SIDEBAR CONFIGURATION (ALL TYPES OF QUESTIONS)
 # =============================================================================
 with st.sidebar:
     st.markdown("### ⚙️ Settings")
 
+    # API Key retrieval from Streamlit secrets or user input
+    secret_key = ""
+    try:
+        secret_key = st.secrets.get("OPENWEATHER_API_KEY", "")
+    except Exception:
+        secret_key = os.getenv("OPENWEATHER_API_KEY", "")
+
     api_key_input = st.text_input(
-        "Enter OpenWeatherMap API Key",
-        value="1564c3e1a7e99775d31fb9034b7280cf",
+        "OpenWeatherMap API Key (Optional)",
+        value=secret_key,
         type="password",
-        help="Paste your free OpenWeatherMap API key."
+        help="Optional. If left blank, the app automatically uses the free global Open-Meteo satellite engine!"
     )
 
     selected_lang_name = st.selectbox(
@@ -541,33 +589,51 @@ with st.sidebar:
 
     st.markdown("---")
     st.markdown("### 💬 Quick Inquiries")
-    st.caption("Click a question to test live forecasts instantly:")
+    st.caption("Select your city below, then click any question type:")
 
-    q1 = st.button("🌦️ Rain in Ahmedabad next 2 days?")
-    q2 = st.button("⚡ Thunderstorm risk in Chennai?")
-    q3 = st.button("☀️ Rajkot weather forecast")
-    q4 = st.button("🌧️ Will it rain in Mumbai tomorrow?")
-    q5 = st.button("🗼 Weather in Paris today")
+    selected_target_city = st.text_input("Target City for Quick Questions", value="Ahmedabad")
+
+    # Question Type 1: Rain & Precipitation
+    st.markdown("#### 🌧️ Rain & Precipitation")
+    btn_rain1 = st.button(f"Will it rain tomorrow in {selected_target_city}?")
+    btn_rain2 = st.button(f"Rain forecast for next 2 days in {selected_target_city}?")
+
+    # Question Type 2: Thunderstorm & Severe Alerts
+    st.markdown("#### ⚡ Storm & Thunderstorm Alerts")
+    btn_storm1 = st.button(f"Is {selected_target_city} at risk of thunderstorm this week?")
+    btn_storm2 = st.button(f"Any severe storm or lightning alert for {selected_target_city}?")
+
+    # Question Type 3: Temperature & Heat
+    st.markdown("#### 🌡️ Temperature & Heatwave")
+    btn_temp1 = st.button(f"Current temperature & humidity in {selected_target_city}?")
+    btn_temp2 = st.button(f"Will it be very hot or cold in {selected_target_city}?")
+
+    # Question Type 4: 5-Day Overview
+    st.markdown("#### 📊 5-Day Complete Overview")
+    btn_overview = st.button(f"5-day complete weather overview for {selected_target_city}")
 
 prompt_query = ""
-if q1:
-    prompt_query = "Will it rain in Ahmedabad next 2 days?"
-elif q2:
-    prompt_query = "Is Chennai at risk of thunderstorm this week?"
-elif q3:
-    prompt_query = "Rain prediction for next 2 days in Rajkot"
-elif q4:
-    prompt_query = "Will it rain in Mumbai tomorrow?"
-elif q5:
-    prompt_query = "What is the weather in Paris today?"
+if btn_rain1:
+    prompt_query = f"Will it rain tomorrow in {selected_target_city}?"
+elif btn_rain2:
+    prompt_query = f"Rain prediction for next 2 days in {selected_target_city}?"
+elif btn_storm1:
+    prompt_query = f"Is {selected_target_city} at risk of thunderstorm this week?"
+elif btn_storm2:
+    prompt_query = f"Any severe storm or lightning alert for {selected_target_city}?"
+elif btn_temp1:
+    prompt_query = f"What is the current temperature and humidity in {selected_target_city}?"
+elif btn_temp2:
+    prompt_query = f"Will it be very hot or cold in {selected_target_city} this week?"
+elif btn_overview:
+    prompt_query = f"Give me a 5-day complete weather forecast for {selected_target_city}"
 
 # =============================================================================
-# 10. MAIN APP HEADER & SESSION STATE
+# 10. MAIN APP HEADER (NO COPILOT BADGE)
 # =============================================================================
 st.markdown("""
 <div class="app-header">
-    <div class="header-badge">AI METEOROLOGICAL COPILOT</div>
-    <h1 class="header-title">Weather Chatbot</h1>
+    <h1 class="header-title">🌧️ Weather Chatbot</h1>
     <p class="header-subtitle">Real-time weather intelligence, rainfall prediction & voice narration in your chosen language.</p>
 </div>
 """, unsafe_allow_html=True)
@@ -600,7 +666,7 @@ for msg in st.session_state.chat_messages:
                         </div>
                         <div class="metric-pill">
                             <div class="metric-label">Sky Condition</div>
-                            <div class="metric-value" style="font-size:0.95rem;">{d['condition']}</div>
+                            <div class="metric-value" style="font-size:0.92rem;">{d['condition']}</div>
                         </div>
                         <div class="metric-pill">
                             <div class="metric-label">Humidity</div>
@@ -655,27 +721,14 @@ if active_input:
     with st.chat_message("user", avatar="🧑"):
         st.markdown(active_input)
 
-    # Verify API key
-    if not api_key_input:
-        err = "Please enter your OpenWeatherMap API Key in the left sidebar."
-        with st.chat_message("assistant", avatar="🤖"):
-            st.markdown(f'<div class="status-card-warning">⚠️ {err}</div>', unsafe_allow_html=True)
-        st.session_state.chat_messages.append({"role": "assistant", "content": err, "is_error": True})
-        st.stop()
-
     # Extract City Name
     city_name = extract_city(active_input)
     if not city_name:
-        err = "Could not identify a city name in your question. Please specify a city (e.g. 'Will it rain in Rajkot?' or 'Weather in Mumbai')."
-        trans_err = translate_to_language(err, current_lang)
-        with st.chat_message("assistant", avatar="🤖"):
-            st.markdown(f'<div class="status-card-warning">⚠️ {trans_err}</div>', unsafe_allow_html=True)
-        st.session_state.chat_messages.append({"role": "assistant", "content": trans_err, "is_error": True})
-        st.stop()
+        city_name = selected_target_city if selected_target_city else "Ahmedabad"
 
-    # Fetch Weather Data
+    # Fetch Weather Data (Dual Engine: OpenWeatherMap + Open-Meteo Fallback)
     with st.spinner(f"Analyzing atmospheric patterns for {city_name}..."):
-        current_data, forecast_data, fetch_err = fetch_weather(city_name, api_key_input)
+        engine, current_data, forecast_data, fetch_err = fetch_weather_unified(city_name, api_key_input)
 
     if fetch_err or not current_data:
         err = f"City not found: {city_name}. Please verify city spelling and try again!"
@@ -686,7 +739,7 @@ if active_input:
         st.stop()
 
     # Build Weather Analysis
-    analysis = build_weather_analysis(active_input, current_data, forecast_data)
+    analysis = build_weather_analysis(active_input, engine, current_data, forecast_data)
 
     # Translate narrative to selected language
     with st.spinner(f"Translating response into {selected_lang_name}..."):
@@ -713,7 +766,7 @@ if active_input:
             </div>
             <div class="metric-pill">
                 <div class="metric-label">Sky Condition</div>
-                <div class="metric-value" style="font-size:0.95rem;">{analysis['condition']}</div>
+                <div class="metric-value" style="font-size:0.92rem;">{analysis['condition']}</div>
             </div>
             <div class="metric-pill">
                 <div class="metric-label">Humidity</div>
