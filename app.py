@@ -177,6 +177,93 @@ st.markdown("""
         gap: 10px;
     }
 
+    /* Distinct Beautiful Separate Cards for Each Date */
+    .forecast-cards-container {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin: 14px 0 10px 0;
+    }
+    .forecast-day-card {
+        background: rgba(15, 23, 42, 0.88);
+        border: 1px solid rgba(56, 189, 248, 0.22);
+        border-radius: 14px;
+        padding: 14px 16px;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+        transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .forecast-day-card:hover {
+        border-color: rgba(56, 189, 248, 0.5);
+        transform: translateY(-2px);
+    }
+    .forecast-day-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        padding-bottom: 8px;
+        margin-bottom: 10px;
+    }
+    .day-badge {
+        background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+        color: #ffffff !important;
+        font-weight: 700;
+        font-size: 0.82rem;
+        padding: 4px 12px;
+        border-radius: 20px;
+        letter-spacing: 0.5px;
+    }
+    .date-badge {
+        color: #38bdf8;
+        font-weight: 600;
+        font-size: 0.95rem;
+        font-family: 'JetBrains Mono', monospace;
+    }
+    .forecast-metrics-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 8px;
+        font-size: 0.95rem;
+        color: #e2e8f0;
+    }
+    .forecast-metric {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .f-lbl {
+        color: #94a3b8;
+        font-size: 0.86rem;
+    }
+    .f-val {
+        color: #f8fafc;
+        font-weight: 600;
+    }
+    .time-slots-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px dashed rgba(255, 255, 255, 0.08);
+    }
+    @media (max-width: 768px) {
+        .time-slots-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+    .time-slot-pill {
+        background: rgba(30, 41, 59, 0.65);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        border-radius: 8px;
+        padding: 6px 8px;
+        font-size: 0.8rem;
+        color: #cbd5e1;
+        text-align: center;
+        line-height: 1.4;
+    }
+
     .stButton > button {
         background: #0f192e !important;
         color: #bae6fd !important;
@@ -227,7 +314,17 @@ UI_LABELS = {
         "sky_condition": "Sky Condition",
         "humidity": "Humidity",
         "wind_speed": "Wind Speed",
-        "spoken_narration": "Spoken Narration"
+        "spoken_narration": "Spoken Narration",
+        "day": "Day",
+        "high": "High",
+        "low": "Low",
+        "rain_chance": "Rain Chance",
+        "morning": "Morning",
+        "afternoon": "Afternoon",
+        "evening": "Evening",
+        "night": "Night",
+        "summary": "Summary",
+        "forecast_heading": "{city}: {n}-Day Date & Time Weather Forecast"
     },
     "gu": {
         "location": "સ્થળ",
@@ -235,7 +332,17 @@ UI_LABELS = {
         "sky_condition": "આકાશની સ્થિતિ",
         "humidity": "ભેજ",
         "wind_speed": "પવનની ગતિ",
-        "spoken_narration": "ગુજરાતી અવાજ"
+        "spoken_narration": "ગુજરાતી અવાજ",
+        "day": "દિવસ",
+        "high": "મહત્તમ",
+        "low": "લઘુત્તમ",
+        "rain_chance": "વરસાદની શક્યતા",
+        "morning": "સવાર",
+        "afternoon": "બપોર",
+        "evening": "સાંજ",
+        "night": "રાત",
+        "summary": "સારાંશ",
+        "forecast_heading": "{city} માટે {n} દિવસનું તારીખ અને સમયવાર પૂર્વાનુમાન"
     },
     "hi": {
         "location": "स्थान",
@@ -243,7 +350,17 @@ UI_LABELS = {
         "sky_condition": "आसमान की स्थिति",
         "humidity": "नमी",
         "wind_speed": "हवा की गति",
-        "spoken_narration": "हिंदी आवाज"
+        "spoken_narration": "हिंदी आवाज",
+        "day": "दिन",
+        "high": "अधिकतम",
+        "low": "न्यूनतम",
+        "rain_chance": "बारिश की संभावना",
+        "morning": "सुबह",
+        "afternoon": "दोपहर",
+        "evening": "शाम",
+        "night": "रात",
+        "summary": "सारांश",
+        "forecast_heading": "{city} के लिए {n} दिनों का तिथि और समयवार पूर्वानुमान"
     },
     "fr": {
         "location": "Lieu",
@@ -251,7 +368,17 @@ UI_LABELS = {
         "sky_condition": "Conditions météo",
         "humidity": "Humidité",
         "wind_speed": "Vitesse du vent",
-        "spoken_narration": "Voix française"
+        "spoken_narration": "Voix française",
+        "day": "Jour",
+        "high": "Max",
+        "low": "Min",
+        "rain_chance": "Pluie",
+        "morning": "Matin",
+        "afternoon": "Après-midi",
+        "evening": "Soir",
+        "night": "Nuit",
+        "summary": "Résumé",
+        "forecast_heading": "Prévisions sur {n} jours pour {city}"
     },
     "es": {
         "location": "Ubicación",
@@ -259,9 +386,73 @@ UI_LABELS = {
         "sky_condition": "Estado del cielo",
         "humidity": "Humedad",
         "wind_speed": "Velocidad del viento",
-        "spoken_narration": "Voz en español"
+        "spoken_narration": "Voz en español",
+        "day": "Día",
+        "high": "Máx",
+        "low": "Mín",
+        "rain_chance": "Lluvia",
+        "morning": "Mañana",
+        "afternoon": "Tarde",
+        "evening": "Tarde-noche",
+        "night": "Noche",
+        "summary": "Resumen",
+        "forecast_heading": "Pronóstico de {n} días para {city}"
     }
 }
+
+WEEKDAYS = {
+    "Monday": {"gu": "સોમવાર", "hi": "सोमवार", "en": "Monday", "fr": "Lundi", "es": "Lunes"},
+    "Tuesday": {"gu": "મંગળવાર", "hi": "मंगलवार", "en": "Tuesday", "fr": "Mardi", "es": "Martes"},
+    "Wednesday": {"gu": "બુધવાર", "hi": "बुधवार", "en": "Wednesday", "fr": "Mercredi", "es": "Miércoles"},
+    "Thursday": {"gu": "ગુરુવાર", "hi": "गुरुवार", "en": "Thursday", "fr": "Jeudi", "es": "Jueves"},
+    "Friday": {"gu": "શુક્રવાર", "hi": "शुक्रवार", "en": "Friday", "fr": "Vendredi", "es": "Viernes"},
+    "Saturday": {"gu": "શનિવાર", "hi": "शनिवार", "en": "Saturday", "fr": "Samedi", "es": "Sábado"},
+    "Sunday": {"gu": "રવિવાર", "hi": "रविवार", "en": "Sunday", "fr": "Dimanche", "es": "Domingo"}
+}
+
+CONDITION_TRANSLATIONS = {
+    "clear": {"gu": "સ્વચ્છ આકાશ", "hi": "साफ आकाश", "en": "Clear Sky", "fr": "Ciel dégagé", "es": "Cielo despejado"},
+    "clear sky": {"gu": "સ્વચ્છ આકાશ", "hi": "साफ आकाश", "en": "Clear Sky", "fr": "Ciel dégagé", "es": "Cielo despejado"},
+    "mainly clear": {"gu": "મોટાભાગે સ્વચ્છ", "hi": "मुख्यतः साफ", "en": "Mainly Clear", "fr": "Généralement dégagé", "es": "Mayormente despejado"},
+    "partly cloudy": {"gu": "આંશિક વાદળછાયું", "hi": "आंशिक बादल", "en": "Partly Cloudy", "fr": "Partiellement nuageux", "es": "Parcialmente nublado"},
+    "overcast": {"gu": "સંપૂર્ણ વાદળછાયું", "hi": "घने बादल", "en": "Overcast", "fr": "Couvert", "es": "Nublado"},
+    "overcast clouds": {"gu": "સંપૂર્ણ વાદળછાયું", "hi": "घने बादल", "en": "Overcast Clouds", "fr": "Nuages couverts", "es": "Nubosidad cubierta"},
+    "scattered clouds": {"gu": "છૂટાછવાયા વાદળો", "hi": "बिखरे बादल", "en": "Scattered Clouds", "fr": "Nuages épars", "es": "Nubes dispersas"},
+    "broken clouds": {"gu": "વાદળછાયું વાતાવરણ", "hi": "खंडित बादल", "en": "Broken Clouds", "fr": "Nuages fragmentés", "es": "Nubes rotas"},
+    "few clouds": {"gu": "થોડા વાદળો", "hi": "हल्के बादल", "en": "Few Clouds", "fr": "Quelques nuages", "es": "Pocas nubes"},
+    "fog": {"gu": "ગાઢ ધુમ્મસ", "hi": "कोहरा", "en": "Fog", "fr": "Brouillard", "es": "Niebla"},
+    "foggy": {"gu": "ધુમ્મસભર્યું", "hi": "कोहरा", "en": "Foggy", "fr": "Brumeux", "es": "Neblinoso"},
+    "smoke": {"gu": "ધુમાડો", "hi": "धुआं", "en": "Smoke", "fr": "Fumée", "es": "Humo"},
+    "haze": {"gu": "ઝાકળ / ધુમ્મસ", "hi": "धुंध", "en": "Haze", "fr": "Brume", "es": "Calina"},
+    "mist": {"gu": "ઝાકળ", "hi": "कोहरा", "en": "Mist", "fr": "Brume", "es": "Neblina"},
+    "drizzle": {"gu": "ઝરમર વરસાદ", "hi": "बूंदाबांदी", "en": "Drizzle", "fr": "Bruine", "es": "Llovizna"},
+    "light drizzle": {"gu": "ઝરમર વરસાદ", "hi": "हल्की बूंदाबांदी", "en": "Light Drizzle", "fr": "Bruine légère", "es": "Llovizna ligera"},
+    "moderate drizzle": {"gu": "મધ્યમ ઝરમર", "hi": "मध्यम बूंदाबांदी", "en": "Moderate Drizzle", "fr": "Bruine modérée", "es": "Llovizna moderada"},
+    "dense drizzle": {"gu": "તીવ્ર ઝરમર", "hi": "तीव्र बूंदाबांदी", "en": "Dense Drizzle", "fr": "Bruine dense", "es": "Llovizna densa"},
+    "light rain": {"gu": "હળવો વરસાદ", "hi": "हल्की बारिश", "en": "Light Rain", "fr": "Pluie légère", "es": "Lluvia ligera"},
+    "slight rain": {"gu": "હળવો વરસાદ", "hi": "हल्की बारिश", "en": "Slight Rain", "fr": "Pluie faible", "es": "Lluvia ligera"},
+    "moderate rain": {"gu": "મધ્યમ વરસાદ", "hi": "मध्यम बारिश", "en": "Moderate Rain", "fr": "Pluie modérée", "es": "Lluvia moderada"},
+    "heavy rain": {"gu": "ભારે વરસાદ", "hi": "भारी बारिश", "en": "Heavy Rain", "fr": "Forte pluie", "es": "Lluvia fuerte"},
+    "rain": {"gu": "વરસાદ", "hi": "बारिश", "en": "Rain", "fr": "Pluie", "es": "Lluvia"},
+    "slight rain showers": {"gu": "વરસાદી ઝાપટાં", "hi": "हल्की बौछारें", "en": "Rain Showers", "fr": "Averses", "es": "Chubascos"},
+    "moderate rain showers": {"gu": "મધ્યમ વરસાદી ઝાપટાં", "hi": "मध्यम बौछारें", "en": "Moderate Showers", "fr": "Averses modérées", "es": "Chubascos moderados"},
+    "violent rain showers": {"gu": "તીવ્ર વરસાદી ઝાપટાં", "hi": "तीव्र बौछारें", "en": "Violent Showers", "fr": "Fortes averses", "es": "Chubascos violentos"},
+    "thunderstorm": {"gu": "ગાજવીજ સાથે તોફાન", "hi": "तूफान और आंधी", "en": "Thunderstorm", "fr": "Orage", "es": "Tormenta eléctrica"},
+    "thunderstorm with hail": {"gu": "કરા સાથે વાવાઝોડું", "hi": "ओलों के साथ तूफान", "en": "Thunderstorm with Hail", "fr": "Orage de grêle", "es": "Tormenta con granizo"},
+    "severe thunderstorm with hail": {"gu": "તીવ્ર વાવાઝોડું અને કરા", "hi": "भीषण तूफान और ओले", "en": "Severe Thunderstorm", "fr": "Orage violent", "es": "Tormenta severa"},
+    "snow": {"gu": "બરફવર્ષા", "hi": "बर्फबारी", "en": "Snow", "fr": "Neige", "es": "Nieve"},
+}
+
+def localize_condition(cond_str: str, lang_code: str) -> str:
+    if not cond_str or lang_code == "en":
+        return cond_str.title() if cond_str else ""
+    c_clean = cond_str.lower().strip()
+    if c_clean in CONDITION_TRANSLATIONS:
+        return CONDITION_TRANSLATIONS[c_clean].get(lang_code, cond_str)
+    for k, v in CONDITION_TRANSLATIONS.items():
+        if k in c_clean or c_clean in k:
+            return v.get(lang_code, cond_str)
+    return cond_str
 
 COUNTRY_NAMES = {
     "IN": {"en": "India", "gu": "ભારત", "hi": "भारत", "fr": "Inde", "es": "India"},
@@ -612,7 +803,93 @@ def extract_time_slots_for_date(target_date: str, engine: str, current_data: dic
     return slots
 
 # =============================================================================
-# 9. QUESTION-SPECIFIC WEATHER INTELLIGENCE ANALYSIS & REASONING
+# 9. SEPARATE FORECAST CARDS RENDERER (ALAG ALAG DATE-WISE CARDS)
+# =============================================================================
+def render_forecast_cards(days_data: list, location_label: str, city_name: str, current_temp: float, current_hum: int, lang_code: str) -> str:
+    lbl = UI_LABELS.get(lang_code, UI_LABELS["en"])
+    num_days = len(days_data)
+    
+    heading_tmpl = lbl.get("forecast_heading", "{city}: {n}-Day Forecast")
+    loc_n = localize_digits(num_days, lang_code)
+    heading_text = heading_tmpl.replace("{n}", str(loc_n)).replace("{city}", location_label)
+    
+    html = '<div class="forecast-cards-container">'
+    html += f'<div style="font-size:1.15rem; font-weight:700; color:#38bdf8; margin-bottom:10px;">📅 {heading_text}</div>'
+    
+    for d in days_data:
+        day_idx = localize_digits(d["day_num"], lang_code)
+        d_date = localize_digits(d["date"], lang_code)
+        
+        # Localize weekday natively
+        raw_weekday = d.get("weekday", "")
+        loc_weekday = WEEKDAYS.get(raw_weekday, {}).get(lang_code, raw_weekday)
+        
+        loc_max = localize_digits(f"{d['temp_max']}°C", lang_code)
+        loc_min = localize_digits(f"{d['temp_min']}°C", lang_code)
+        loc_cond = localize_condition(d["condition"], lang_code)
+        loc_prob = localize_digits(f"{d['rain_prob']}%", lang_code)
+        
+        day_badge_text = f"{lbl['day']} {day_idx}"
+        date_badge_text = f"📅 {d_date} ({loc_weekday})" if loc_weekday else f"📅 {d_date}"
+        
+        html += '<div class="forecast-day-card">'
+        html += f'<div class="forecast-day-header"><span class="day-badge">{day_badge_text}</span><span class="date-badge">{date_badge_text}</span></div>'
+        html += '<div class="forecast-metrics-row">'
+        html += f'<div class="forecast-metric"><span class="f-lbl">{lbl["temperature"]}:</span> <span class="f-val">{lbl["high"]} {loc_max} / {lbl["low"]} {loc_min}</span></div>'
+        html += f'<div class="forecast-metric"><span class="f-lbl">{lbl["sky_condition"]}:</span> <span class="f-val" style="color:#38bdf8;">{loc_cond}</span></div>'
+        html += f'<div class="forecast-metric"><span class="f-lbl">{lbl["rain_chance"]}:</span> <span class="f-val">{loc_prob}</span></div>'
+        html += '</div>'
+        
+        # Time-slots grid if available
+        slots = d.get("slots", {})
+        if slots:
+            html += '<div class="time-slots-grid">'
+            if "morning" in slots:
+                m = slots["morning"]
+                m_time = localize_digits(m["time"], lang_code)
+                m_temp = localize_digits(f"{m['temp']}°C", lang_code)
+                m_cond = localize_condition(m["cond"], lang_code)
+                m_prob = localize_digits(f"{m['prob']}%", lang_code)
+                html += f'<div class="time-slot-pill">🌅 <strong>{lbl["morning"]} ({m_time})</strong><br>{m_temp} | {m_cond}<br>{lbl["rain_chance"]}: {m_prob}</div>'
+            if "afternoon" in slots:
+                a = slots["afternoon"]
+                a_time = localize_digits(a["time"], lang_code)
+                a_temp = localize_digits(f"{a['temp']}°C", lang_code)
+                a_cond = localize_condition(a["cond"], lang_code)
+                a_prob = localize_digits(f"{a['prob']}%", lang_code)
+                html += f'<div class="time-slot-pill">☀️ <strong>{lbl["afternoon"]} ({a_time})</strong><br>{a_temp} | {a_cond}<br>{lbl["rain_chance"]}: {a_prob}</div>'
+            if "evening" in slots:
+                e = slots["evening"]
+                e_time = localize_digits(e["time"], lang_code)
+                e_temp = localize_digits(f"{e['temp']}°C", lang_code)
+                e_cond = localize_condition(e["cond"], lang_code)
+                html += f'<div class="time-slot-pill">🌆 <strong>{lbl["evening"]} ({e_time})</strong><br>{e_temp} | {e_cond}</div>'
+            if "night" in slots:
+                n = slots["night"]
+                n_time = localize_digits(n["time"], lang_code)
+                n_temp = localize_digits(f"{n['temp']}°C", lang_code)
+                n_cond = localize_condition(n["cond"], lang_code)
+                html += f'<div class="time-slot-pill">🌙 <strong>{lbl["night"]} ({n_time})</strong><br>{n_temp} | {n_cond}</div>'
+            html += '</div>'
+            
+        html += '</div>'
+        
+    loc_curr_temp = localize_digits(f"{current_temp}°C", lang_code)
+    loc_curr_hum = localize_digits(f"{current_hum}%", lang_code)
+    
+    if lang_code == "gu":
+        summary_text = f"<strong>{lbl['summary']}:</strong> {city_name} માટે વાતાવરણ સ્થિર રહેવાની સંભાવના છે. વર્તમાન તાપમાન {loc_curr_temp} અને ભેજનું પ્રમાણ {loc_curr_hum} છે."
+    elif lang_code == "hi":
+        summary_text = f"<strong>{lbl['summary']}:</strong> {city_name} के लिए मौसम अनुकूल बना रहेगा। वर्तमान तापमान {loc_curr_temp} और आर्द्रता {loc_curr_hum} है।"
+    else:
+        summary_text = f"<strong>{lbl['summary']}:</strong> Atmospheric model predicts steady conditions for {city_name}. Current temperature is {loc_curr_temp} with {loc_curr_hum} humidity."
+        
+    html += f'<div style="margin-top:12px; font-size:0.95rem; color:#cbd5e1; line-height:1.5;">{summary_text}</div>'
+    html += '</div>'
+    return html
+
+# =============================================================================
+# 10. QUESTION-SPECIFIC WEATHER INTELLIGENCE ANALYSIS & REASONING
 # Accurately answers Date-Wise & Time-Wise Forecasts, Rain, Storms, Temperatures!
 # =============================================================================
 def build_weather_analysis(query: str, engine: str, current_data: dict, forecast_data: dict, lang_code: str) -> dict:
@@ -667,7 +944,6 @@ def build_weather_analysis(query: str, engine: str, current_data: dict, forecast
 
     # -------------------------------------------------------------------------
     # INTENT 1: DYNAMIC N-DAY DATE-WISE & TIME-WISE FORECAST
-    # Answers ANY requested number of days (1 to 16 days) with date & time slots!
     # -------------------------------------------------------------------------
     req_days, is_timewise = extract_requested_days(query)
 
@@ -678,8 +954,11 @@ def build_weather_analysis(query: str, engine: str, current_data: dict, forecast
         "time", "time-wise", "timewise", "hourly", "સમય", "સમયવાર", "કલાકવાર", "समय", "समयवार", "कल", "kale"
     ]) and not any(k in q_lower for k in ["rain in ahmedabad next 2 days", "rainfall tomorrow", "will it rain"])
 
+    cards_html = None
+
     if is_forecast_query and len(daily_times) > 0:
         is_today = any(w in q_lower for w in ["today", "aaje", "aaj", "આજે", "आज"])
+        days_data = []
 
         if req_days == 1:
             target_idx = 0 if is_today and len(daily_times) > 0 else (1 if len(daily_times) > 1 else 0)
@@ -689,32 +968,23 @@ def build_weather_analysis(query: str, engine: str, current_data: dict, forecast
                 day_name = dt_obj.strftime("%A")
             except Exception:
                 day_name = ""
-            date_heading = f"{d_date} ({day_name})" if day_name else d_date
             d_max = round(daily_max[target_idx], 1) if target_idx < len(daily_max) else temp
             d_min = round(daily_min[target_idx], 1) if target_idx < len(daily_min) else temp
             d_cond = WMO_CODES.get(daily_codes[target_idx], "Clear") if target_idx < len(daily_codes) else condition
             d_prob = daily_prob[target_idx] if target_idx < len(daily_prob) and daily_prob[target_idx] is not None else 0
-
             slots = extract_time_slots_for_date(d_date, engine, current_data, forecast_data)
-
-            narrative = (
-                f"📅 Detailed Date & Time-Wise Weather Prediction for {location_label} [{date_heading}]:\n\n"
-                f"• Full Day Summary: High of {d_max}°C / Low of {d_min}°C | {d_cond} | Rain Chance: {d_prob}%\n\n"
-                f"⏰ Time-Wise Hourly Forecast:\n"
-            )
-            if "morning" in slots:
-                narrative += f"• 🌅 Morning ({slots['morning']['time']}): {slots['morning']['temp']}°C | {slots['morning']['cond']} | Rain: {slots['morning']['prob']}%\n"
-            if "afternoon" in slots:
-                narrative += f"• ☀️ Afternoon ({slots['afternoon']['time']}): {slots['afternoon']['temp']}°C | {slots['afternoon']['cond']} | Rain: {slots['afternoon']['prob']}%\n"
-            if "evening" in slots:
-                narrative += f"• 🌆 Evening ({slots['evening']['time']}): {slots['evening']['temp']}°C | {slots['evening']['cond']} | Rain: {slots['evening']['prob']}%\n"
-            if "night" in slots:
-                narrative += f"• 🌙 Night ({slots['night']['time']}): {slots['night']['temp']}°C | {slots['night']['cond']} | Rain: {slots['night']['prob']}%\n"
-
-            narrative += f"\nCurrent conditions: {condition} at {temp}°C with {humidity}% humidity."
-
+            
+            days_data.append({
+                "day_num": 1,
+                "date": d_date,
+                "weekday": day_name,
+                "temp_max": d_max,
+                "temp_min": d_min,
+                "condition": d_cond,
+                "rain_prob": d_prob,
+                "slots": slots
+            })
         else:
-            narrative = f"📅 {req_days}-Day Detailed Date-Wise & Time-Wise Weather Prediction for {location_label}:\n\n"
             max_limit = min(req_days + 1, len(daily_times))
             for idx, i in enumerate(range(1, max_limit), start=1):
                 d_date = daily_times[i]
@@ -723,29 +993,33 @@ def build_weather_analysis(query: str, engine: str, current_data: dict, forecast
                     day_name = dt_obj.strftime("%A")
                 except Exception:
                     day_name = ""
-                date_heading = f"{d_date} ({day_name})" if day_name else d_date
                 d_max = round(daily_max[i], 1) if i < len(daily_max) else temp
                 d_min = round(daily_min[i], 1) if i < len(daily_min) else temp
                 d_cond = WMO_CODES.get(daily_codes[i], "Clear") if i < len(daily_codes) else condition
                 d_prob = daily_prob[i] if i < len(daily_prob) and daily_prob[i] is not None else 0
+                slots = extract_time_slots_for_date(d_date, engine, current_data, forecast_data) if (is_timewise or req_days <= 5) else {}
+                
+                days_data.append({
+                    "day_num": idx,
+                    "date": d_date,
+                    "weekday": day_name,
+                    "temp_max": d_max,
+                    "temp_min": d_min,
+                    "condition": d_cond,
+                    "rain_prob": d_prob,
+                    "slots": slots
+                })
 
-                narrative += f"• Day {idx} [Date: {date_heading}]: High {d_max}°C / Low {d_min}°C | {d_cond} | Rain Chance: {d_prob}%\n"
-
-                if is_timewise or req_days <= 5:
-                    slots = extract_time_slots_for_date(d_date, engine, current_data, forecast_data)
-                    slot_items = []
-                    if "morning" in slots:
-                        slot_items.append(f"Morning ({slots['morning']['time']}): {slots['morning']['temp']}°C ({slots['morning']['cond']})")
-                    if "afternoon" in slots:
-                        slot_items.append(f"Afternoon ({slots['afternoon']['time']}): {slots['afternoon']['temp']}°C ({slots['afternoon']['cond']})")
-                    if "evening" in slots:
-                        slot_items.append(f"Evening ({slots['evening']['time']}): {slots['evening']['temp']}°C")
-                    if "night" in slots:
-                        slot_items.append(f"Night ({slots['night']['time']}): {slots['night']['temp']}°C")
-                    if slot_items:
-                        narrative += f"  ⏰ Time Slots: {' | '.join(slot_items)}\n"
-
-            narrative += f"\nSummary: The {req_days}-day weather model predicts consistent atmospheric conditions for {city_name}. Current temperature is {temp}°C with {humidity}% humidity."
+        cards_html = render_forecast_cards(days_data, location_label, city_name, temp, humidity, lang_code)
+        
+        # Native summary for audio narration
+        loc_d_cond = localize_condition(condition, lang_code)
+        if lang_code == "gu":
+            narrative = f"{city_name} માટે {localize_digits(len(days_data), 'gu')} દિવસનું તારીખ અને સમયવાર પૂર્વાનુમાન. હાલનું તાપમાન {localize_digits(temp, 'gu')} ડિગ્રી છે અને વાતાવરણ {loc_d_cond} છે."
+        elif lang_code == "hi":
+            narrative = f"{city_name} के लिए {localize_digits(len(days_data), 'hi')} दिनों का मौसम पूर्वानुमान। वर्तमान तापमान {localize_digits(temp, 'hi')} डिग्री है और मौसम {loc_d_cond} है।"
+        else:
+            narrative = f"Weather forecast for {city_name} over {len(days_data)} days. Current temperature is {temp}°C with {condition} conditions."
 
     # -------------------------------------------------------------------------
     # INTENT 2: RAINFALL & RAIN PREDICTION (TOMORROW, NEXT 2 DAYS)
@@ -757,19 +1031,54 @@ def build_weather_analysis(query: str, engine: str, current_data: dict, forecast
         
         tmrw_date = daily_times[1] if len(daily_times) > 1 else "Tomorrow"
         day2_date = daily_times[2] if len(daily_times) > 2 else "Day 2"
+        
+        loc_tmrw = localize_digits(tmrw_date, lang_code)
+        loc_day2 = localize_digits(day2_date, lang_code)
+        loc_prob_tmrw = localize_digits(f"{prob_tmrw}%", lang_code)
+        loc_rain_mm = localize_digits(f"{rain_tmrw_mm} mm", lang_code)
+        loc_prob_day2 = localize_digits(f"{prob_day2}%", lang_code)
+        loc_t_max1 = localize_digits(f"{round(daily_max[1], 1) if len(daily_max)>1 else temp}°C", lang_code)
+        loc_t_max2 = localize_digits(f"{round(daily_max[2], 1) if len(daily_max)>2 else temp}°C", lang_code)
+        loc_temp = localize_digits(f"{temp}°C", lang_code)
+        loc_hum = localize_digits(f"{humidity}%", lang_code)
+        loc_cond = localize_condition(condition, lang_code)
 
-        if prob_tmrw >= 30 or rain_tmrw_mm > 0.5:
-            verdict = f"Yes, rainfall is likely tomorrow ({tmrw_date}) in {city_name} with an estimated {prob_tmrw}% chance ({rain_tmrw_mm} mm expected). Please carry an umbrella!"
+        if lang_code == "gu":
+            if prob_tmrw >= 30 or rain_tmrw_mm > 0.5:
+                v = f"હા, આવતીકાલે ({loc_tmrw}) {city_name} માં વરસાદ પડવાની શક્યતા છે (અંદાજે {loc_prob_tmrw} સંભાવના, {loc_rain_mm} વરસાદની અપેક્ષા). બહાર નીકળતી વખતે છત્રી સાથે રાખવી સલાહભર્યું છે!"
+            else:
+                v = f"ના, આવતીકાલે ({loc_tmrw}) {city_name} માં ખાસ વરસાદની શક્યતા નથી. વરસાદની સંભાવના માત્ર {loc_prob_tmrw} છે."
+            narrative = (
+                f"🌧️ {location_label} માટે વરસાદની આગાહી:\n\n"
+                f"{v}\n\n"
+                f"• આવતીકાલે ({loc_tmrw}): વરસાદની શક્યતા {loc_prob_tmrw}, તાપમાન: {loc_t_max1}\n"
+                f"• પરમદિવસે ({loc_day2}): વરસાદની શક્યતા {loc_prob_day2}, તાપમાન: {loc_t_max2}\n\n"
+                f"હાલમાં {city_name} માં {loc_cond} સ્થિતિ છે, તાપમાન {loc_temp} અને ભેજ {loc_hum} છે."
+            )
+        elif lang_code == "hi":
+            if prob_tmrw >= 30 or rain_tmrw_mm > 0.5:
+                v = f"हाँ, कल ({loc_tmrw}) {city_name} में बारिश की संभावना है (लगभग {loc_prob_tmrw} संभावना, {loc_rain_mm} वर्षा अपेक्षित)।"
+            else:
+                v = f"नहीं, कल ({loc_tmrw}) {city_name} में बारिश की कोई खास संभावना नहीं है। वर्षा की संभावना केवल {loc_prob_tmrw} है।"
+            narrative = (
+                f"🌧️ {location_label} के लिए वर्षा पूर्वानुमान:\n\n"
+                f"{v}\n\n"
+                f"• कल ({loc_tmrw}): बारिश की संभावना {loc_prob_tmrw}, तापमान: {loc_t_max1}\n"
+                f"• परसों ({loc_day2}): बारिश की संभावना {loc_prob_day2}, तापमान: {loc_t_max2}\n\n"
+                f"वर्तमान में {city_name} में {loc_cond} स्थिति है, तापमान {loc_temp} और नमी {loc_hum} है।"
+            )
         else:
-            verdict = f"No significant rain expected tomorrow ({tmrw_date}) in {city_name}. The rain probability is only {prob_tmrw}% with mostly {WMO_CODES.get(daily_codes[1] if len(daily_codes)>1 else 0, 'clear')} skies."
-
-        narrative = (
-            f"🌧️ Rain Forecast for {location_label}:\n\n"
-            f"{verdict}\n\n"
-            f"• Tomorrow ({tmrw_date}): Rain chance {prob_tmrw}%, Temp: {round(daily_max[1], 1) if len(daily_max)>1 else temp}°C\n"
-            f"• Day 2 ({day2_date}): Rain chance {prob_day2}%, Temp: {round(daily_max[2], 1) if len(daily_max)>2 else temp}°C\n\n"
-            f"Current condition in {city_name} is {condition} at {temp}°C with {humidity}% humidity."
-        )
+            if prob_tmrw >= 30 or rain_tmrw_mm > 0.5:
+                v = f"Yes, rainfall is likely tomorrow ({tmrw_date}) in {city_name} with an estimated {prob_tmrw}% chance ({rain_tmrw_mm} mm expected)."
+            else:
+                v = f"No significant rain expected tomorrow ({tmrw_date}) in {city_name}. The rain probability is only {prob_tmrw}%."
+            narrative = (
+                f"🌧️ Rain Forecast for {location_label}:\n\n"
+                f"{v}\n\n"
+                f"• Tomorrow ({tmrw_date}): Rain chance {prob_tmrw}%, Temp: {round(daily_max[1], 1) if len(daily_max)>1 else temp}°C\n"
+                f"• Day 2 ({day2_date}): Rain chance {prob_day2}%, Temp: {round(daily_max[2], 1) if len(daily_max)>2 else temp}°C\n\n"
+                f"Current condition in {city_name} is {condition} at {temp}°C with {humidity}% humidity."
+            )
 
     # -------------------------------------------------------------------------
     # INTENT 3: THUNDERSTORM & SEVERE ALERTS
@@ -780,18 +1089,25 @@ def build_weather_analysis(query: str, engine: str, current_data: dict, forecast
             if daily_codes[i] in [95, 96, 99]:
                 storm_days.append(daily_times[i])
 
+        loc_temp = localize_digits(f"{temp}°C", lang_code)
+        loc_wind = localize_digits(f"{wind_speed} m/s", lang_code)
+        loc_cond = localize_condition(condition, lang_code)
+
         if storm_days:
-            narrative = (
-                f"⚠️ Thunderstorm Alert for {location_label}!\n\n"
-                f"Active thunderstorm risk detected on: {', '.join(storm_days)}. "
-                f"Expect gusty winds and heavy rain showers. Current temperature is {temp}°C with wind speed around {wind_speed} m/s. Please stay safe indoors!"
-            )
+            loc_storm_days = [localize_digits(s, lang_code) for s in storm_days]
+            if lang_code == "gu":
+                narrative = f"⚠️ {location_label} માટે વાવાઝોડાની ચેતવણી!\n\nઆગામી તારીખો પર વાવાઝોડાનું જોખમ છે: {', '.join(loc_storm_days)}. પવનની ગતિ {loc_wind} અને તાપમાન {loc_temp} રહેશે. કૃપા કરીને સાવચેત રહો!"
+            elif lang_code == "hi":
+                narrative = f"⚠️ {location_label} के लिए आंधी-तूफान की चेतावनी!\n\nइन तिथियों पर तूफान का खतरा है: {', '.join(loc_storm_days)}। तापमान {loc_temp} और हवा की गति {loc_wind} रहेगी।"
+            else:
+                narrative = f"⚠️ Thunderstorm Alert for {location_label}!\n\nRisk detected on: {', '.join(storm_days)}. Expect gusty winds ({wind_speed} m/s) and current temp of {temp}°C."
         else:
-            narrative = (
-                f"☀️ No Thunderstorm Threat for {location_label}:\n\n"
-                f"Good news! Meteorological data indicates NO threat of thunderstorms or severe storms for {city_name} over the coming 5 days. "
-                f"Skies will remain {condition} with current temperature at {temp}°C (feels like {feels_like}°C) and wind speeds of {wind_speed} m/s."
-            )
+            if lang_code == "gu":
+                narrative = f"☀️ {location_label} માટે વાવાઝોડાનો કોઈ ખતરો નથી:\n\nસારા સમાચાર! હવામાન ડેટા દર્શાવે છે કે આગામી દિવસોમાં {city_name} માં કોઈ વાવાઝોડું કે વીજળી પડવાની શક્યતા નથી. આકાશ {loc_cond} રહેશે, તાપમાન {loc_temp} અને પવનની ગતિ {loc_wind} રહેશે."
+            elif lang_code == "hi":
+                narrative = f"☀️ {location_label} के लिए आंधी-तूफान का कोई खतरा नहीं:\n\nअच्छी खबर! {city_name} में आने वाले दिनों में किसी तूफान का खतरा नहीं है। आसमान {loc_cond} रहेगा, तापमान {loc_temp} रहेगा।"
+            else:
+                narrative = f"☀️ No Thunderstorm Threat for {location_label}:\n\nGood news! Data indicates no storm threat for {city_name}. Skies will remain {condition} with temperature at {temp}°C."
 
     # -------------------------------------------------------------------------
     # INTENT 4: TEMPERATURE & THERMAL REPORT
@@ -802,23 +1118,68 @@ def build_weather_analysis(query: str, engine: str, current_data: dict, forecast
         tmrw_max = round(daily_max[1], 1) if len(daily_max) > 1 else temp
         tmrw_min = round(daily_min[1], 1) if len(daily_min) > 1 else temp
 
-        narrative = (
-            f"🌡️ Temperature Report for {location_label}:\n\n"
-            f"• Current Temperature: {temp}°C (Feels like: {feels_like}°C)\n"
-            f"• Today's Range: High of {today_max}°C / Low of {today_min}°C\n"
-            f"• Tomorrow's Forecast: High of {tmrw_max}°C / Low of {tmrw_min}°C\n\n"
-            f"Current relative humidity is {humidity}% with {condition} conditions and gentle wind at {wind_speed} m/s."
-        )
+        loc_temp = localize_digits(f"{temp}°C", lang_code)
+        loc_feels = localize_digits(f"{feels_like}°C", lang_code)
+        loc_today_max = localize_digits(f"{today_max}°C", lang_code)
+        loc_today_min = localize_digits(f"{today_min}°C", lang_code)
+        loc_tmrw_max = localize_digits(f"{tmrw_max}°C", lang_code)
+        loc_tmrw_min = localize_digits(f"{tmrw_min}°C", lang_code)
+        loc_hum = localize_digits(f"{humidity}%", lang_code)
+        loc_cond = localize_condition(condition, lang_code)
+
+        if lang_code == "gu":
+            narrative = (
+                f"🌡️ {location_label} માટે તાપમાન રિપોર્ટ:\n\n"
+                f"• વર્તમાન તાપમાન: {loc_temp} (અનુભવાય છે: {loc_feels})\n"
+                f"• આજનું તાપમાન: મહત્તમ {loc_today_max} / લઘુત્તમ {loc_today_min}\n"
+                f"• આવતીકાલનું અનુમાન: મહત્તમ {loc_tmrw_max} / લઘુત્તમ {loc_tmrw_min}\n\n"
+                f"હાલમાં સાપેક્ષ ભેજ {loc_hum} છે અને આકાશ {loc_cond} છે."
+            )
+        elif lang_code == "hi":
+            narrative = (
+                f"🌡️ {location_label} के लिए तापमान रिपोर्ट:\n\n"
+                f"• वर्तमान तापमान: {loc_temp} (अनुभूत: {loc_feels})\n"
+                f"• आज का तापमान: अधिकतम {loc_today_max} / न्यूनतम {loc_today_min}\n"
+                f"• कल का पूर्वानुमान: अधिकतम {loc_tmrw_max} / न्यूनतम {loc_tmrw_min}\n\n"
+                f"वर्तमान सापेक्ष आर्द्रता {loc_hum} और आसमान {loc_cond} है।"
+            )
+        else:
+            narrative = (
+                f"🌡️ Temperature Report for {location_label}:\n\n"
+                f"• Current Temperature: {temp}°C (Feels like: {feels_like}°C)\n"
+                f"• Today's Range: High {today_max}°C / Low {today_min}°C\n"
+                f"• Tomorrow's Forecast: High {tmrw_max}°C / Low {tmrw_min}°C\n\n"
+                f"Current humidity is {humidity}% with {condition} conditions."
+            )
 
     # -------------------------------------------------------------------------
     # DEFAULT: COMPREHENSIVE WEATHER OVERVIEW
     # -------------------------------------------------------------------------
     else:
-        narrative = (
-            f"🌤️ Current Weather in {location_label}:\n\n"
-            f"Currently experiencing {condition}. The temperature is {temp}°C (feels like {feels_like}°C), "
-            f"with relative humidity at {humidity}% and gentle wind blowing at {wind_speed} m/s."
-        )
+        loc_temp = localize_digits(f"{temp}°C", lang_code)
+        loc_feels = localize_digits(f"{feels_like}°C", lang_code)
+        loc_hum = localize_digits(f"{humidity}%", lang_code)
+        loc_wind = localize_digits(f"{wind_speed} m/s", lang_code)
+        loc_cond = localize_condition(condition, lang_code)
+
+        if lang_code == "gu":
+            narrative = (
+                f"🌤️ {location_label} માં વર્તમાન હવામાન:\n\n"
+                f"હાલમાં {loc_cond} અનુભવાઈ રહ્યું છે. તાપમાન {loc_temp} છે (અનુભવાય છે {loc_feels}), "
+                f"સાપેક્ષ ભેજ {loc_hum} છે અને પવનની ગતિ {loc_wind} છે."
+            )
+        elif lang_code == "hi":
+            narrative = (
+                f"🌤️ {location_label} में वर्तमान मौसम:\n\n"
+                f"वर्तमान में {loc_cond} स्थिति है। तापमान {loc_temp} है (अनुभूत {loc_feels}), "
+                f"नमी {loc_hum} और हवा की गति {loc_wind} है।"
+            )
+        else:
+            narrative = (
+                f"🌤️ Current Weather in {location_label}:\n\n"
+                f"Currently experiencing {condition}. The temperature is {temp}°C (feels like {feels_like}°C), "
+                f"with relative humidity at {humidity}% and wind blowing at {wind_speed} m/s."
+            )
 
     return {
         "city": city_name,
@@ -829,6 +1190,7 @@ def build_weather_analysis(query: str, engine: str, current_data: dict, forecast
         "humidity": humidity,
         "wind_speed": wind_speed,
         "condition": condition,
+        "cards_html": cards_html,
         "narrative": narrative
     }
 
@@ -938,7 +1300,7 @@ for msg in st.session_state.chat_messages:
                     msg_labels = UI_LABELS.get(msg_lang, UI_LABELS["en"])
                     
                     loc_display = d.get("localized_loc", f"{d['city']}, {d['country']}")
-                    cond_display = d.get("localized_cond", d['condition'])
+                    cond_display = localize_condition(d.get('condition', ''), msg_lang)
                     temp_disp = localize_digits(f"{d['temp']}°C", msg_lang)
                     hum_disp = localize_digits(f"{d['humidity']}%", msg_lang)
                     wind_disp = localize_digits(f"{d['wind_speed']} m/s", msg_lang)
@@ -954,7 +1316,7 @@ for msg in st.session_state.chat_messages:
                     )
                     st.markdown(metrics_html, unsafe_allow_html=True)
 
-                st.markdown(f'<div style="font-size: 1.02rem; line-height: 1.6; color: #f1f5f9; margin-bottom: 8px;">{msg["content"]}</div>', unsafe_allow_html=True)
+                st.markdown(msg["content"], unsafe_allow_html=True)
 
                 if msg.get("audio"):
                     audio_html = (
@@ -998,11 +1360,12 @@ if active_input:
     # Build question-specific weather analysis with full localized country name
     analysis = build_weather_analysis(active_input, engine, current_data, forecast_data, current_lang)
 
-    # Translate narrative to selected language
-    with st.spinner(f"Translating response into {selected_lang_name}..."):
-        translated_text = translate_to_language(analysis["narrative"], current_lang)
-        # Convert ALL digits to target script (e.g. ૦-૯ in Gujarati, ०-९ in Hindi)
-        translated_text = localize_digits(translated_text, current_lang)
+    # Narrative text processing
+    narrative_text = analysis["narrative"]
+    if current_lang in ["fr", "es"]:
+        with st.spinner(f"Translating response into {selected_lang_name}..."):
+            narrative_text = translate_to_language(narrative_text, current_lang)
+    translated_text = localize_digits(narrative_text, current_lang)
 
     # Localize Card Values to the selected language
     localized_city = translate_to_language(analysis["city"], current_lang)
@@ -1011,7 +1374,7 @@ if active_input:
         localized_loc = f"{localized_city} ({country_full})"
     else:
         localized_loc = localized_city
-    localized_cond = translate_to_language(analysis["condition"], current_lang)
+    localized_cond = localize_condition(analysis["condition"], current_lang)
 
     analysis["localized_loc"] = localized_loc
     analysis["localized_cond"] = localized_cond
@@ -1026,6 +1389,12 @@ if active_input:
         with st.spinner(f"Synthesizing voice audio in {selected_lang_name}..."):
             audio_data = generate_voice_audio(translated_text, current_lang)
 
+    # Determine display content: Separate cards HTML if available, or pre-wrapped narrative
+    if analysis.get("cards_html"):
+        display_content = analysis["cards_html"]
+    else:
+        display_content = f'<div style="font-size: 1.02rem; line-height: 1.6; color: #f1f5f9; margin-bottom: 8px; white-space: pre-wrap;">{translated_text}</div>'
+
     # Display Assistant Response
     with st.chat_message("assistant", avatar="🤖"):
         live_metrics_html = (
@@ -1039,7 +1408,7 @@ if active_input:
         )
         st.markdown(live_metrics_html, unsafe_allow_html=True)
 
-        st.markdown(f'<div style="font-size: 1.02rem; line-height: 1.6; color: #f1f5f9; margin-bottom: 8px;">{translated_text}</div>', unsafe_allow_html=True)
+        st.markdown(display_content, unsafe_allow_html=True)
 
         if audio_data:
             live_audio_html = (
@@ -1055,7 +1424,7 @@ if active_input:
 
     st.session_state.chat_messages.append({
         "role": "assistant",
-        "content": translated_text,
+        "content": display_content,
         "data": analysis,
         "audio": audio_data,
         "lang_label": selected_lang_name,
