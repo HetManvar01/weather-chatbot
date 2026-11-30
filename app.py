@@ -1,5 +1,6 @@
 import re
 import tempfile
+import time
 import streamlit as st
 import requests
 from gtts import gTTS
@@ -116,6 +117,27 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
+
+def play_audio(text, language):
+    """Translate (with retries) and speak. Falls back to English voice if translation is blocked."""
+    spoken = text
+    if language != "en":
+        ok = False
+        for _ in range(3):
+            try:
+                spoken = GoogleTranslator(source="en", target=language).translate(text)
+                ok = True
+                break
+            except Exception:
+                time.sleep(1.5)
+        if not ok:
+            language, spoken = "en", text
+            st.caption("Translation service is busy, so this reply is spoken in English.")
+    tts = gTTS(text=spoken, lang=language)
+    with tempfile.NamedTemporaryFile(delete=False, suffix=".mp3") as tmp:
+        tts.save(tmp.name)
+        st.audio(tmp.name, format="audio/mp3")
+
 st.title("🌦️ Weather Chatbot")
 
 if "triggered_question" not in st.session_state:
@@ -193,6 +215,7 @@ KNOWN_CITIES = [
     "hong kong", "saint petersburg", "rio de janeiro", "buenos aires",
     "mexico city", "cape town",
 ]
+TIME_WORDS = r"\b(?:(?:for|in)\s+)?(?:this week|next week|this weekend|today|tonight|tomorrow|right now|now|(?:the\s+)?next\s+\d+\s+days?|\d+\s+days?)\b"
 
 def extract_city(text):
     lower = text.lower()
@@ -201,10 +224,12 @@ def extract_city(text):
     for city in KNOWN_CITIES:
         if city in lower:
             return city.title()
+    text = re.sub(TIME_WORDS, "", text, flags=re.IGNORECASE)
+    text = re.sub(r"\s+", " ", text).strip(" ?.!,")
     match = re.search(r"\b(?:in|for|at)\s+([A-Za-z]+(?: [A-Za-z]+){0,2}?)[\?\.\!,]?$", text, re.IGNORECASE)
     if match:
         return match.group(1).strip().title()
-    last_word = re.sub(r"[^\w]", "", text.split()[-1])
+    last_word = re.sub(r"[^\w]", "", text.split()[-1]) if text.split() else ""
     return last_word.title()
 
 def detect_intent(text):
@@ -343,12 +368,7 @@ def show_forecast(fdata, city, intent, days):
 
     if spoken:
         try:
-            if language != "en":
-                spoken = GoogleTranslator(source="en", target=language).translate(spoken)
-            tts = gTTS(text=spoken, lang=language)
-            with tempfile.NamedTemporaryFile(delete=False, suffix=".mp3") as tmp:
-                tts.save(tmp.name)
-                st.audio(tmp.name, format="audio/mp3")
+            play_audio(spoken, language)
         except Exception as e:
             st.warning("Audio could not be generated: " + str(e))
 
@@ -421,19 +441,3 @@ if user_input:
                         st.divider()
 
                         reply = f"City: {city_name}. Temperature: {temp} degrees Celsius. Weather: {desc}. Humidity: {humidity} percent."
-                        st.write("🌡️ **" + reply + "**")
-
-                        try:
-                            spoken = reply
-                            if language != "en":
-                                spoken = GoogleTranslator(source="en", target=language).translate(reply)
-                            tts = gTTS(text=spoken, lang=language)
-                            with tempfile.NamedTemporaryFile(delete=False, suffix=".mp3") as tmp:
-                                tts.save(tmp.name)
-                                st.audio(tmp.name, format="audio/mp3")
-                        except Exception as e:
-                            st.warning("Audio could not be generated: " + str(e))
-                    else:
-                        st.error(f"City not found: {city_name}. {data.get('message','').capitalize()}. Please try again!")
-
-    st.session_state.triggered_question = ""
