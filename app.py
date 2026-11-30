@@ -264,6 +264,106 @@ st.markdown("""
         line-height: 1.4;
     }
 
+    /* User Preferred Sleek Prediction Timeline Card & Rows */
+    .prediction-container {
+        background: rgba(10, 19, 38, 0.85);
+        border: 1px solid rgba(56, 189, 248, 0.25);
+        border-radius: 14px;
+        padding: 16px 20px;
+        margin: 10px 0;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+        backdrop-filter: blur(8px);
+    }
+    .prediction-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #38bdf8;
+        padding-bottom: 12px;
+        margin-bottom: 14px;
+        border-bottom: 1px solid rgba(56, 189, 248, 0.18);
+    }
+    .prediction-rows-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        max-height: 520px;
+        overflow-y: auto;
+        padding-right: 4px;
+    }
+    .prediction-rows-list::-webkit-scrollbar {
+        width: 6px;
+    }
+    .prediction-rows-list::-webkit-scrollbar-thumb {
+        background: rgba(56, 189, 248, 0.3);
+        border-radius: 4px;
+    }
+    .prediction-row {
+        background: rgba(15, 23, 42, 0.65);
+        border: 1px solid rgba(56, 189, 248, 0.16);
+        border-radius: 10px;
+        padding: 10px 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        transition: all 0.2s ease;
+    }
+    .prediction-row:hover {
+        background: rgba(26, 41, 71, 0.85);
+        border-color: rgba(56, 189, 248, 0.45);
+        transform: translateX(2px);
+    }
+    .pred-time-col {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #cbd5e1;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.88rem;
+        min-width: 200px;
+    }
+    .pred-temp-col {
+        font-weight: 700;
+        color: #ffffff;
+        font-size: 1.05rem;
+        font-family: 'JetBrains Mono', monospace;
+        min-width: 85px;
+    }
+    .pred-cond-col {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #e2e8f0;
+        font-size: 0.92rem;
+        flex: 1;
+    }
+    .pred-precip-col {
+        color: #94a3b8;
+        font-size: 0.95rem;
+        text-align: right;
+        min-width: 45px;
+    }
+    @media (max-width: 640px) {
+        .prediction-row {
+            flex-wrap: wrap;
+            gap: 6px;
+            padding: 8px 12px;
+        }
+        .pred-time-col {
+            min-width: 140px;
+            font-size: 0.8rem;
+        }
+        .pred-temp-col {
+            min-width: 60px;
+            font-size: 0.95rem;
+        }
+        .pred-cond-col {
+            font-size: 0.85rem;
+        }
+    }
+
     .stButton > button {
         background: #0f192e !important;
         color: #bae6fd !important;
@@ -650,47 +750,112 @@ WMO_CODES = {
     95: "Thunderstorm", 96: "Thunderstorm with hail", 99: "Severe thunderstorm with hail"
 }
 
+# Guaranteed offline city coordinate lookup cache (100% immune to geocoding latency/blocks)
+CITY_COORDINATES_CACHE = {
+    "ahmedabad": (23.0225, 72.5714, "Ahmedabad", "IN"),
+    "amdavad": (23.0225, 72.5714, "Ahmedabad", "IN"),
+    "અમદાવાદ": (23.0225, 72.5714, "Ahmedabad", "IN"),
+    "अहमदाबाद": (23.0225, 72.5714, "Ahmedabad", "IN"),
+    "surat": (21.1702, 72.8311, "Surat", "IN"),
+    "સુરત": (21.1702, 72.8311, "Surat", "IN"),
+    "सूरत": (21.1702, 72.8311, "Surat", "IN"),
+    "rajkot": (22.3039, 70.8022, "Rajkot", "IN"),
+    "રાજકોટ": (22.3039, 70.8022, "Rajkot", "IN"),
+    "राजकोट": (22.3039, 70.8022, "Rajkot", "IN"),
+    "vadodara": (22.3072, 73.1812, "Vadodara", "IN"),
+    "baroda": (22.3072, 73.1812, "Vadodara", "IN"),
+    "વડોદરા": (22.3072, 73.1812, "Vadodara", "IN"),
+    "वडोदरा": (22.3072, 73.1812, "Vadodara", "IN"),
+    "gandhinagar": (23.2156, 72.6369, "Gandhinagar", "IN"),
+    "ગાંધીનગર": (23.2156, 72.6369, "Gandhinagar", "IN"),
+    "गांधीनगर": (23.2156, 72.6369, "Gandhinagar", "IN"),
+    "bhavnagar": (21.7645, 72.1519, "Bhavnagar", "IN"),
+    "ભાવનગર": (21.7645, 72.1519, "Bhavnagar", "IN"),
+    "jamnagar": (22.4707, 70.0577, "Jamnagar", "IN"),
+    "જામનગર": (22.4707, 70.0577, "Jamnagar", "IN"),
+    "junagadh": (21.5222, 70.4579, "Junagadh", "IN"),
+    "જૂનાગઢ": (21.5222, 70.4579, "Junagadh", "IN"),
+    "anand": (22.5645, 72.9289, "Anand", "IN"),
+    "આણંદ": (22.5645, 72.9289, "Anand", "IN"),
+    "mumbai": (19.0760, 72.8777, "Mumbai", "IN"),
+    "મુંબઈ": (19.0760, 72.8777, "Mumbai", "IN"),
+    "मुंबई": (19.0760, 72.8777, "Mumbai", "IN"),
+    "delhi": (28.6139, 77.2090, "Delhi", "IN"),
+    "new delhi": (28.6139, 77.2090, "New Delhi", "IN"),
+    "દિલ્હી": (28.6139, 77.2090, "Delhi", "IN"),
+    "दिल्ली": (28.6139, 77.2090, "Delhi", "IN"),
+    "bengaluru": (12.9716, 77.5946, "Bengaluru", "IN"),
+    "bangalore": (12.9716, 77.5946, "Bengaluru", "IN"),
+    "chennai": (13.0827, 80.2707, "Chennai", "IN"),
+    "kolkata": (22.5726, 88.3639, "Kolkata", "IN"),
+    "hyderabad": (17.3850, 78.4867, "Hyderabad", "IN"),
+    "pune": (18.5204, 73.8567, "Pune", "IN"),
+    "jaipur": (26.9124, 75.7873, "Jaipur", "IN"),
+    "paris": (48.8566, 2.3522, "Paris", "FR"),
+    "london": (51.5074, -0.1278, "London", "GB"),
+    "new york": (40.7128, -74.0060, "New York", "US"),
+    "dubai": (25.2048, 55.2708, "Dubai", "AE"),
+    "tokyo": (35.6762, 139.6503, "Tokyo", "JP"),
+    "singapore": (1.3521, 103.8198, "Singapore", "SG"),
+}
+
 def fetch_weather_unified(city: str, api_key: str):
+    clean_city = city.strip()
+    city_lower = clean_city.lower()
+    
+    # 1. Try OpenWeatherMap if key is provided
     if api_key and len(api_key.strip()) > 10:
         try:
             base_url = "https://api.openweathermap.org/data/2.5"
-            curr_res = requests.get(f"{base_url}/weather?q={city}&appid={api_key.strip()}&units=metric", timeout=6)
+            curr_res = requests.get(f"{base_url}/weather?q={urllib.parse.quote(clean_city)}&appid={api_key.strip()}&units=metric", timeout=8)
             if curr_res.status_code == 200:
                 current_data = curr_res.json()
-                fore_res = requests.get(f"{base_url}/forecast?q={city}&appid={api_key.strip()}&units=metric", timeout=6)
+                fore_res = requests.get(f"{base_url}/forecast?q={urllib.parse.quote(clean_city)}&appid={api_key.strip()}&units=metric", timeout=8)
                 forecast_data = fore_res.json() if fore_res.status_code == 200 else None
                 return "owm", current_data, forecast_data, None
         except Exception:
             pass
 
-    try:
-        geo_url = f"https://geocoding-api.open-meteo.com/v1/search?name={urllib.parse.quote(city)}&count=5&language=en&format=json"
-        geo_res = requests.get(geo_url, timeout=6)
-        if geo_res.status_code == 200:
-            geo_data = geo_res.json()
-            if "results" in geo_data and len(geo_data["results"]) > 0:
-                results = sorted(geo_data["results"], key=lambda r: (r.get("country_code", "").upper() == "IN", r.get("population", 0)), reverse=True)
-                loc = results[0]
-                lat, lon = loc["latitude"], loc["longitude"]
-                resolved_city = loc.get("name", city)
-                country = loc.get("country_code", loc.get("country", "")).upper()
+    # 2. Open-Meteo Engine with Instant Coordinates Cache
+    lat, lon, resolved_city, country = None, None, clean_city.title(), "IN"
+    if city_lower in CITY_COORDINATES_CACHE:
+        lat, lon, resolved_city, country = CITY_COORDINATES_CACHE[city_lower]
+    else:
+        # Dynamic Geocoding API lookup
+        try:
+            geo_url = f"https://geocoding-api.open-meteo.com/v1/search?name={urllib.parse.quote(clean_city)}&count=5&language=en&format=json"
+            headers = {"User-Agent": "WeatherChatbot/2.0"}
+            geo_res = requests.get(geo_url, headers=headers, timeout=8)
+            if geo_res.status_code == 200:
+                geo_data = geo_res.json()
+                if "results" in geo_data and len(geo_data["results"]) > 0:
+                    results = sorted(geo_data["results"], key=lambda r: (r.get("country_code", "").upper() == "IN", r.get("population", 0)), reverse=True)
+                    loc = results[0]
+                    lat, lon = loc["latitude"], loc["longitude"]
+                    resolved_city = loc.get("name", clean_city.title())
+                    country = loc.get("country_code", loc.get("country", "")).upper()
+        except Exception:
+            pass
 
-                weather_url = (
-                    f"https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}"
-                    f"&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m"
-                    f"&hourly=temperature_2m,relative_humidity_2m,precipitation_probability,weather_code,wind_speed_10m"
-                    f"&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max"
-                    f"&forecast_days=16"
-                    f"&timezone=auto"
-                )
-                w_res = requests.get(weather_url, timeout=6)
-                if w_res.status_code == 200:
-                    w_data = w_res.json()
-                    w_data["custom_city"] = resolved_city
-                    w_data["custom_country"] = country
-                    return "open-meteo", w_data, None, None
-    except Exception as e:
-        return None, None, None, str(e)
+    if lat is not None and lon is not None:
+        try:
+            weather_url = (
+                f"https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}"
+                f"&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m"
+                f"&hourly=temperature_2m,relative_humidity_2m,precipitation_probability,precipitation,weather_code,wind_speed_10m"
+                f"&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max"
+                f"&forecast_days=16"
+                f"&timezone=auto"
+            )
+            headers = {"User-Agent": "WeatherChatbot/2.0"}
+            w_res = requests.get(weather_url, headers=headers, timeout=8)
+            if w_res.status_code == 200:
+                w_data = w_res.json()
+                w_data["custom_city"] = resolved_city
+                w_data["custom_country"] = country
+                return "open-meteo", w_data, None, None
+        except Exception as e:
+            return None, None, None, str(e)
 
     return None, None, None, f"City not found: {city}. Please check the city spelling."
 
@@ -803,89 +968,140 @@ def extract_time_slots_for_date(target_date: str, engine: str, current_data: dic
     return slots
 
 # =============================================================================
-# 9. SEPARATE FORECAST CARDS RENDERER (ALAG ALAG DATE-WISE CARDS)
+# 9. USER-PREFERRED SLEEK TIMELINE PREDICTION RENDERER
+# Renders identical sleek card and pill rows as requested by user
 # =============================================================================
-def render_forecast_cards(days_data: list, location_label: str, city_name: str, current_temp: float, current_hum: int, lang_code: str) -> str:
-    lbl = UI_LABELS.get(lang_code, UI_LABELS["en"])
-    num_days = len(days_data)
+def get_weather_icon(condition: str) -> str:
+    c = condition.lower() if condition else ""
+    if any(w in c for w in ["thunder", "storm", "lightning", "વાવાઝોડું", "તોફાન", "વીજળી"]):
+        return "⚡"
+    if any(w in c for w in ["rain", "drizzle", "shower", "વરસાદ", "ઝાપટાં", "बारिश"]):
+        return "🌧️"
+    if any(w in c for w in ["snow", "sleet", "ice", "બરફ"]):
+        return "❄️"
+    if any(w in c for w in ["fog", "mist", "haze", "smoke", "ધુમ્મસ", "ધુમાડો"]):
+        return "🌫️"
+    if any(w in c for w in ["clear", "sunny", "સ્વચ્છ"]):
+        return "☀️"
+    return "☁️"
+
+def extract_timeline_slots(engine: str, current_data: dict, forecast_data: dict, days: int = 1) -> list:
+    slots = []
+    days = max(1, min(days, 16))
     
-    heading_tmpl = lbl.get("forecast_heading", "{city}: {n}-Day Forecast")
-    loc_n = localize_digits(num_days, lang_code)
-    heading_text = heading_tmpl.replace("{n}", str(loc_n)).replace("{city}", location_label)
-    
-    html = '<div class="forecast-cards-container">'
-    html += f'<div style="font-size:1.15rem; font-weight:700; color:#38bdf8; margin-bottom:10px;">📅 {heading_text}</div>'
-    
-    for d in days_data:
-        day_idx = localize_digits(d["day_num"], lang_code)
-        d_date = localize_digits(d["date"], lang_code)
-        
-        # Localize weekday natively
-        raw_weekday = d.get("weekday", "")
-        loc_weekday = WEEKDAYS.get(raw_weekday, {}).get(lang_code, raw_weekday)
-        
-        loc_max = localize_digits(f"{d['temp_max']}°C", lang_code)
-        loc_min = localize_digits(f"{d['temp_min']}°C", lang_code)
-        loc_cond = localize_condition(d["condition"], lang_code)
-        loc_prob = localize_digits(f"{d['rain_prob']}%", lang_code)
-        
-        day_badge_text = f"{lbl['day']} {day_idx}"
-        date_badge_text = f"📅 {d_date} ({loc_weekday})" if loc_weekday else f"📅 {d_date}"
-        
-        html += '<div class="forecast-day-card">'
-        html += f'<div class="forecast-day-header"><span class="day-badge">{day_badge_text}</span><span class="date-badge">{date_badge_text}</span></div>'
-        html += '<div class="forecast-metrics-row">'
-        html += f'<div class="forecast-metric"><span class="f-lbl">{lbl["temperature"]}:</span> <span class="f-val">{lbl["high"]} {loc_max} / {lbl["low"]} {loc_min}</span></div>'
-        html += f'<div class="forecast-metric"><span class="f-lbl">{lbl["sky_condition"]}:</span> <span class="f-val" style="color:#38bdf8;">{loc_cond}</span></div>'
-        html += f'<div class="forecast-metric"><span class="f-lbl">{lbl["rain_chance"]}:</span> <span class="f-val">{loc_prob}</span></div>'
-        html += '</div>'
-        
-        # Time-slots grid if available
-        slots = d.get("slots", {})
-        if slots:
-            html += '<div class="time-slots-grid">'
-            if "morning" in slots:
-                m = slots["morning"]
-                m_time = localize_digits(m["time"], lang_code)
-                m_temp = localize_digits(f"{m['temp']}°C", lang_code)
-                m_cond = localize_condition(m["cond"], lang_code)
-                m_prob = localize_digits(f"{m['prob']}%", lang_code)
-                html += f'<div class="time-slot-pill">🌅 <strong>{lbl["morning"]} ({m_time})</strong><br>{m_temp} | {m_cond}<br>{lbl["rain_chance"]}: {m_prob}</div>'
-            if "afternoon" in slots:
-                a = slots["afternoon"]
-                a_time = localize_digits(a["time"], lang_code)
-                a_temp = localize_digits(f"{a['temp']}°C", lang_code)
-                a_cond = localize_condition(a["cond"], lang_code)
-                a_prob = localize_digits(f"{a['prob']}%", lang_code)
-                html += f'<div class="time-slot-pill">☀️ <strong>{lbl["afternoon"]} ({a_time})</strong><br>{a_temp} | {a_cond}<br>{lbl["rain_chance"]}: {a_prob}</div>'
-            if "evening" in slots:
-                e = slots["evening"]
-                e_time = localize_digits(e["time"], lang_code)
-                e_temp = localize_digits(f"{e['temp']}°C", lang_code)
-                e_cond = localize_condition(e["cond"], lang_code)
-                html += f'<div class="time-slot-pill">🌆 <strong>{lbl["evening"]} ({e_time})</strong><br>{e_temp} | {e_cond}</div>'
-            if "night" in slots:
-                n = slots["night"]
-                n_time = localize_digits(n["time"], lang_code)
-                n_temp = localize_digits(f"{n['temp']}°C", lang_code)
-                n_cond = localize_condition(n["cond"], lang_code)
-                html += f'<div class="time-slot-pill">🌙 <strong>{lbl["night"]} ({n_time})</strong><br>{n_temp} | {n_cond}</div>'
-            html += '</div>'
+    if engine == "owm" and forecast_data and "list" in forecast_data:
+        max_slots = min(days * 8, len(forecast_data["list"]))
+        for item in forecast_data["list"][:max_slots]:
+            dt_txt = item.get("dt_txt", "")
+            temp_val = round(item.get("main", {}).get("temp", 0.0), 1)
+            cond_desc = item.get("weather", [{}])[0].get("description", "Clear").title()
+            precip_mm = item.get("rain", {}).get("3h", 0.0)
+            slots.append({
+                "datetime": dt_txt,
+                "temp": temp_val,
+                "condition": cond_desc,
+                "precip": precip_mm
+            })
             
-        html += '</div>'
+    elif engine == "open-meteo" and current_data:
+        hourly = current_data.get("hourly", {})
+        h_times = hourly.get("time", [])
+        h_temps = hourly.get("temperature_2m", [])
+        h_codes = hourly.get("weather_code", [])
+        h_precip = hourly.get("precipitation", [])
         
-    loc_curr_temp = localize_digits(f"{current_temp}°C", lang_code)
-    loc_curr_hum = localize_digits(f"{current_hum}%", lang_code)
+        target_slots = days * 8
+        count = 0
+        
+        for idx, t_str in enumerate(h_times):
+            if count >= target_slots:
+                break
+            parts = t_str.split("T")
+            d_str = parts[0]
+            time_part = parts[1] if len(parts) > 1 else "00:00"
+            try:
+                hour = int(time_part.split(":")[0])
+            except Exception:
+                hour = 0
+                
+            # 3-hour intervals: 0, 3, 6, 9, 12, 15, 18, 21
+            if hour % 3 == 0:
+                formatted_dt = f"{d_str} {hour:02d}:00:00"
+                c_temp = round(h_temps[idx], 1) if idx < len(h_temps) else 0.0
+                c_code = h_codes[idx] if idx < len(h_codes) else 0
+                c_cond = WMO_CODES.get(c_code, "Clear")
+                c_precip = round(h_precip[idx], 1) if (idx < len(h_precip) and h_precip[idx] is not None) else 0.0
+                
+                slots.append({
+                    "datetime": formatted_dt,
+                    "temp": c_temp,
+                    "condition": c_cond,
+                    "precip": c_precip
+                })
+                count += 1
+                
+    return slots
+
+def render_prediction_timeline(title: str, city_name: str, days: int, slot_items: list, lang_code: str, topic: str = "rain") -> str:
+    loc_days = localize_digits(days, lang_code)
+    localized_city = translate_to_language(city_name, lang_code)
     
-    if lang_code == "gu":
-        summary_text = f"<strong>{lbl['summary']}:</strong> {city_name} માટે વાતાવરણ સ્થિર રહેવાની સંભાવના છે. વર્તમાન તાપમાન {loc_curr_temp} અને ભેજનું પ્રમાણ {loc_curr_hum} છે."
-    elif lang_code == "hi":
-        summary_text = f"<strong>{lbl['summary']}:</strong> {city_name} के लिए मौसम अनुकूल बना रहेगा। वर्तमान तापमान {loc_curr_temp} और आर्द्रता {loc_curr_hum} है।"
+    if topic == "rain":
+        icon = "🌧️"
+        if lang_code == "gu":
+            header_text = f"વરસાદની આગાહી — આગામી {loc_days} દિવસ • {localized_city}"
+        elif lang_code == "hi":
+            header_text = f"वर्षा पूर्वानुमान — आगामी {loc_days} दिन • {localized_city}"
+        else:
+            header_text = f"Rain Prediction — Next {days} Day(s) • {city_name}"
+    elif topic == "temp":
+        icon = "🌡️"
+        if lang_code == "gu":
+            header_text = f"તાપમાન આગાહી — આગામી {loc_days} દિવસ • {localized_city}"
+        elif lang_code == "hi":
+            header_text = f"तापमान पूर्वानुमान — आगामी {loc_days} दिन • {localized_city}"
+        else:
+            header_text = f"Temperature Prediction — Next {days} Day(s) • {city_name}"
     else:
-        summary_text = f"<strong>{lbl['summary']}:</strong> Atmospheric model predicts steady conditions for {city_name}. Current temperature is {loc_curr_temp} with {loc_curr_hum} humidity."
+        icon = "🌦️"
+        if lang_code == "gu":
+            header_text = f"હવામાન આગાહી — આગામી {loc_days} દિવસ • {localized_city}"
+        elif lang_code == "hi":
+            header_text = f"मौसम पूर्वानुमान — आगामी {loc_days} दिन • {localized_city}"
+        else:
+            header_text = f"Weather Prediction — Next {days} Day(s) • {city_name}"
+
+    html = '<div class="prediction-container">'
+    html += f'<div class="prediction-header"><span style="font-size:1.35rem;">{icon}</span> <span>{header_text}</span></div>'
+    html += '<div class="prediction-rows-list">'
+    
+    for item in slot_items:
+        raw_dt = item.get("datetime", "")
+        loc_dt = localize_digits(raw_dt, lang_code)
         
-    html += f'<div style="margin-top:12px; font-size:0.95rem; color:#cbd5e1; line-height:1.5;">{summary_text}</div>'
-    html += '</div>'
+        raw_temp = f"{item.get('temp', 0.0)}°C"
+        loc_temp = localize_digits(raw_temp, lang_code)
+        
+        raw_cond = item.get("condition", "Clear")
+        cond_icon = get_weather_icon(raw_cond)
+        loc_cond = localize_condition(raw_cond, lang_code)
+        
+        precip_val = item.get("precip", 0.0)
+        if precip_val and precip_val > 0.05:
+            loc_precip = localize_digits(f"{round(precip_val, 1)} mm", lang_code)
+        else:
+            loc_precip = "—"
+            
+        html += (
+            '<div class="prediction-row">'
+            f'<div class="pred-time-col"><span>⏱️</span> <span>{loc_dt}</span></div>'
+            f'<div class="pred-temp-col">{loc_temp}</div>'
+            f'<div class="pred-cond-col"><span>{cond_icon}</span> <span>{loc_cond}</span></div>'
+            f'<div class="pred-precip-col">{loc_precip}</div>'
+            '</div>'
+        )
+        
+    html += '</div></div>'
     return html
 
 # =============================================================================
@@ -942,143 +1158,62 @@ def build_weather_analysis(query: str, engine: str, current_data: dict, forecast
     full_country_name = get_country_name(country_code, lang_code)
     location_label = f"{city_name} ({full_country_name})" if full_country_name else city_name
 
-    # -------------------------------------------------------------------------
-    # INTENT 1: DYNAMIC N-DAY DATE-WISE & TIME-WISE FORECAST
-    # -------------------------------------------------------------------------
     req_days, is_timewise = extract_requested_days(query)
+    cards_html = None
+
+    # Check Intents
+    is_rain_query = any(k in q_lower for k in [
+        "rain", "rainfall", "precipitation", "વરસાદ", "વારસાદ", "છાટા", "बारिश", "बरसात"
+    ]) or "will it rain" in q_lower
 
     is_forecast_query = any(k in q_lower for k in [
         "day", "days", "divas", "divaso", "din", "dino", "દિવસે", "દિવસ", "દિવસો", "दिन", "दिनों",
         "forecast", "forecasting", "આગાહી", "aagahi", "agahi", "पूर्वानुमान", "मौसम पूर्वानुमान",
-        "overview", "week", "weekly", "outlook", "upcoming", "date", "date-wise", "datewise", "તારીખ", "તારીખવાર",
-        "time", "time-wise", "timewise", "hourly", "સમય", "સમયવાર", "કલાકવાર", "समय", "समयवार", "कल", "kale"
-    ]) and not any(k in q_lower for k in ["rain in ahmedabad next 2 days", "rainfall tomorrow", "will it rain"])
+        "prediction", "predict", "overview", "week", "weekly", "outlook", "upcoming",
+        "date", "date-wise", "datewise", "તારીખ", "તારીખવાર", "time", "time-wise", "timewise", "hourly",
+        "સમય", "સમયવાર", "કલાકવાર", "समय", "समयवार", "कल", "kale", "tomorrow"
+    ])
 
-    cards_html = None
+    is_temp_query = any(k in q_lower for k in [
+        "temperature prediction", "તાપમાન આગાહી", "तापमान पूर्वानुमान"
+    ])
 
-    if is_forecast_query and len(daily_times) > 0:
-        is_today = any(w in q_lower for w in ["today", "aaje", "aaj", "આજે", "आज"])
-        days_data = []
-
-        if req_days == 1:
-            target_idx = 0 if is_today and len(daily_times) > 0 else (1 if len(daily_times) > 1 else 0)
-            d_date = daily_times[target_idx]
-            try:
-                dt_obj = datetime.date.fromisoformat(d_date)
-                day_name = dt_obj.strftime("%A")
-            except Exception:
-                day_name = ""
-            d_max = round(daily_max[target_idx], 1) if target_idx < len(daily_max) else temp
-            d_min = round(daily_min[target_idx], 1) if target_idx < len(daily_min) else temp
-            d_cond = WMO_CODES.get(daily_codes[target_idx], "Clear") if target_idx < len(daily_codes) else condition
-            d_prob = daily_prob[target_idx] if target_idx < len(daily_prob) and daily_prob[target_idx] is not None else 0
-            slots = extract_time_slots_for_date(d_date, engine, current_data, forecast_data)
-            
-            days_data.append({
-                "day_num": 1,
-                "date": d_date,
-                "weekday": day_name,
-                "temp_max": d_max,
-                "temp_min": d_min,
-                "condition": d_cond,
-                "rain_prob": d_prob,
-                "slots": slots
-            })
-        else:
-            max_limit = min(req_days + 1, len(daily_times))
-            for idx, i in enumerate(range(1, max_limit), start=1):
-                d_date = daily_times[i]
-                try:
-                    dt_obj = datetime.date.fromisoformat(d_date)
-                    day_name = dt_obj.strftime("%A")
-                except Exception:
-                    day_name = ""
-                d_max = round(daily_max[i], 1) if i < len(daily_max) else temp
-                d_min = round(daily_min[i], 1) if i < len(daily_min) else temp
-                d_cond = WMO_CODES.get(daily_codes[i], "Clear") if i < len(daily_codes) else condition
-                d_prob = daily_prob[i] if i < len(daily_prob) and daily_prob[i] is not None else 0
-                slots = extract_time_slots_for_date(d_date, engine, current_data, forecast_data) if (is_timewise or req_days <= 5) else {}
-                
-                days_data.append({
-                    "day_num": idx,
-                    "date": d_date,
-                    "weekday": day_name,
-                    "temp_max": d_max,
-                    "temp_min": d_min,
-                    "condition": d_cond,
-                    "rain_prob": d_prob,
-                    "slots": slots
-                })
-
-        cards_html = render_forecast_cards(days_data, location_label, city_name, temp, humidity, lang_code)
+    # -------------------------------------------------------------------------
+    # INTENT 1: RAIN PREDICTION (TIMELINE LIST CARD)
+    # -------------------------------------------------------------------------
+    if is_rain_query:
+        slots = extract_timeline_slots(engine, current_data, forecast_data, req_days)
+        cards_html = render_prediction_timeline("Rain Prediction", city_name, req_days, slots, lang_code, topic="rain")
         
-        # Native summary for audio narration
         loc_d_cond = localize_condition(condition, lang_code)
-        if lang_code == "gu":
-            narrative = f"{city_name} માટે {localize_digits(len(days_data), 'gu')} દિવસનું તારીખ અને સમયવાર પૂર્વાનુમાન. હાલનું તાપમાન {localize_digits(temp, 'gu')} ડિગ્રી છે અને વાતાવરણ {loc_d_cond} છે."
-        elif lang_code == "hi":
-            narrative = f"{city_name} के लिए {localize_digits(len(days_data), 'hi')} दिनों का मौसम पूर्वानुमान। वर्तमान तापमान {localize_digits(temp, 'hi')} डिग्री है और मौसम {loc_d_cond} है।"
-        else:
-            narrative = f"Weather forecast for {city_name} over {len(days_data)} days. Current temperature is {temp}°C with {condition} conditions."
-
-    # -------------------------------------------------------------------------
-    # INTENT 2: RAINFALL & RAIN PREDICTION (TOMORROW, NEXT 2 DAYS)
-    # -------------------------------------------------------------------------
-    elif any(k in q_lower for k in ["rain", "rainfall", "precipitation", "વરસાદ", "વારસાદ", "છાટા", "बारिश", "बरसात"]):
-        prob_tmrw = daily_prob[1] if len(daily_prob) > 1 and daily_prob[1] is not None else 0
-        rain_tmrw_mm = round(daily_rain[1] if len(daily_rain) > 1 and daily_rain[1] is not None else 0.0, 1)
-        prob_day2 = daily_prob[2] if len(daily_prob) > 2 and daily_prob[2] is not None else 0
-        
-        tmrw_date = daily_times[1] if len(daily_times) > 1 else "Tomorrow"
-        day2_date = daily_times[2] if len(daily_times) > 2 else "Day 2"
-        
-        loc_tmrw = localize_digits(tmrw_date, lang_code)
-        loc_day2 = localize_digits(day2_date, lang_code)
-        loc_prob_tmrw = localize_digits(f"{prob_tmrw}%", lang_code)
-        loc_rain_mm = localize_digits(f"{rain_tmrw_mm} mm", lang_code)
-        loc_prob_day2 = localize_digits(f"{prob_day2}%", lang_code)
-        loc_t_max1 = localize_digits(f"{round(daily_max[1], 1) if len(daily_max)>1 else temp}°C", lang_code)
-        loc_t_max2 = localize_digits(f"{round(daily_max[2], 1) if len(daily_max)>2 else temp}°C", lang_code)
+        loc_d_days = localize_digits(req_days, lang_code)
         loc_temp = localize_digits(f"{temp}°C", lang_code)
-        loc_hum = localize_digits(f"{humidity}%", lang_code)
-        loc_cond = localize_condition(condition, lang_code)
-
+        
         if lang_code == "gu":
-            if prob_tmrw >= 30 or rain_tmrw_mm > 0.5:
-                v = f"હા, આવતીકાલે ({loc_tmrw}) {city_name} માં વરસાદ પડવાની શક્યતા છે (અંદાજે {loc_prob_tmrw} સંભાવના, {loc_rain_mm} વરસાદની અપેક્ષા). બહાર નીકળતી વખતે છત્રી સાથે રાખવી સલાહભર્યું છે!"
-            else:
-                v = f"ના, આવતીકાલે ({loc_tmrw}) {city_name} માં ખાસ વરસાદની શક્યતા નથી. વરસાદની સંભાવના માત્ર {loc_prob_tmrw} છે."
-            narrative = (
-                f"🌧️ {location_label} માટે વરસાદની આગાહી:\n\n"
-                f"{v}\n\n"
-                f"• આવતીકાલે ({loc_tmrw}): વરસાદની શક્યતા {loc_prob_tmrw}, તાપમાન: {loc_t_max1}\n"
-                f"• પરમદિવસે ({loc_day2}): વરસાદની શક્યતા {loc_prob_day2}, તાપમાન: {loc_t_max2}\n\n"
-                f"હાલમાં {city_name} માં {loc_cond} સ્થિતિ છે, તાપમાન {loc_temp} અને ભેજ {loc_hum} છે."
-            )
+            narrative = f"{city_name} માટે આગામી {loc_d_days} દિવસની વરસાદની આગાહી. હાલનું તાપમાન {loc_temp} છે અને વાતાવરણ {loc_d_cond} છે."
         elif lang_code == "hi":
-            if prob_tmrw >= 30 or rain_tmrw_mm > 0.5:
-                v = f"हाँ, कल ({loc_tmrw}) {city_name} में बारिश की संभावना है (लगभग {loc_prob_tmrw} संभावना, {loc_rain_mm} वर्षा अपेक्षित)।"
-            else:
-                v = f"नहीं, कल ({loc_tmrw}) {city_name} में बारिश की कोई खास संभावना नहीं है। वर्षा की संभावना केवल {loc_prob_tmrw} है।"
-            narrative = (
-                f"🌧️ {location_label} के लिए वर्षा पूर्वानुमान:\n\n"
-                f"{v}\n\n"
-                f"• कल ({loc_tmrw}): बारिश की संभावना {loc_prob_tmrw}, तापमान: {loc_t_max1}\n"
-                f"• परसों ({loc_day2}): बारिश की संभावना {loc_prob_day2}, तापमान: {loc_t_max2}\n\n"
-                f"वर्तमान में {city_name} में {loc_cond} स्थिति है, तापमान {loc_temp} और नमी {loc_hum} है।"
-            )
+            narrative = f"{city_name} के लिए आगामी {loc_d_days} दिनों का वर्षा पूर्वानुमान। वर्तमान तापमान {loc_temp} है और मौसम {loc_d_cond} है।"
         else:
-            if prob_tmrw >= 30 or rain_tmrw_mm > 0.5:
-                v = f"Yes, rainfall is likely tomorrow ({tmrw_date}) in {city_name} with an estimated {prob_tmrw}% chance ({rain_tmrw_mm} mm expected)."
-            else:
-                v = f"No significant rain expected tomorrow ({tmrw_date}) in {city_name}. The rain probability is only {prob_tmrw}%."
-            narrative = (
-                f"🌧️ Rain Forecast for {location_label}:\n\n"
-                f"{v}\n\n"
-                f"• Tomorrow ({tmrw_date}): Rain chance {prob_tmrw}%, Temp: {round(daily_max[1], 1) if len(daily_max)>1 else temp}°C\n"
-                f"• Day 2 ({day2_date}): Rain chance {prob_day2}%, Temp: {round(daily_max[2], 1) if len(daily_max)>2 else temp}°C\n\n"
-                f"Current condition in {city_name} is {condition} at {temp}°C with {humidity}% humidity."
-            )
+            narrative = f"Rain prediction for {city_name} over the next {req_days} day(s). Current temperature is {temp}°C with {condition} conditions."
+
+    # -------------------------------------------------------------------------
+    # INTENT 2: WEATHER & DATE-WISE / TIME-WISE FORECAST PREDICTION
+    # -------------------------------------------------------------------------
+    elif is_forecast_query or is_temp_query:
+        topic_type = "temp" if is_temp_query else "weather"
+        slots = extract_timeline_slots(engine, current_data, forecast_data, req_days)
+        cards_html = render_prediction_timeline("Weather Prediction", city_name, req_days, slots, lang_code, topic=topic_type)
+        
+        loc_d_cond = localize_condition(condition, lang_code)
+        loc_d_days = localize_digits(req_days, lang_code)
+        loc_temp = localize_digits(f"{temp}°C", lang_code)
+        
+        if lang_code == "gu":
+            narrative = f"{city_name} માટે આગામી {loc_d_days} દિવસનું હવામાન પૂર્વાનુમાન. હાલનું તાપમાન {loc_temp} છે અને વાતાવરણ {loc_d_cond} છે."
+        elif lang_code == "hi":
+            narrative = f"{city_name} के लिए आगामी {loc_d_days} दिनों का मौसम पूर्वानुमान। वर्तमान तापमान {loc_temp} है और मौसम {loc_d_cond} है।"
+        else:
+            narrative = f"Weather prediction for {city_name} over the next {req_days} day(s). Current temperature is {temp}°C with {condition} conditions."
 
     # -------------------------------------------------------------------------
     # INTENT 3: THUNDERSTORM & SEVERE ALERTS
@@ -1296,25 +1431,26 @@ for msg in st.session_state.chat_messages:
             else:
                 if "data" in msg and msg["data"]:
                     d = msg["data"]
-                    msg_lang = msg.get("lang_code", current_lang)
-                    msg_labels = UI_LABELS.get(msg_lang, UI_LABELS["en"])
-                    
-                    loc_display = d.get("localized_loc", f"{d['city']}, {d['country']}")
-                    cond_display = localize_condition(d.get('condition', ''), msg_lang)
-                    temp_disp = localize_digits(f"{d['temp']}°C", msg_lang)
-                    hum_disp = localize_digits(f"{d['humidity']}%", msg_lang)
-                    wind_disp = localize_digits(f"{d['wind_speed']} m/s", msg_lang)
+                    if not d.get("cards_html"):
+                        msg_lang = msg.get("lang_code", current_lang)
+                        msg_labels = UI_LABELS.get(msg_lang, UI_LABELS["en"])
+                        
+                        loc_display = d.get("localized_loc", f"{d['city']}, {d['country']}")
+                        cond_display = localize_condition(d.get('condition', ''), msg_lang)
+                        temp_disp = localize_digits(f"{d['temp']}°C", msg_lang)
+                        hum_disp = localize_digits(f"{d['humidity']}%", msg_lang)
+                        wind_disp = localize_digits(f"{d['wind_speed']} m/s", msg_lang)
 
-                    metrics_html = (
-                        '<div class="metrics-dashboard">'
-                        f'<div class="metric-pill"><div class="metric-label">{msg_labels["location"]}</div><div class="metric-value" style="font-size:0.98rem;">{loc_display}</div></div>'
-                        f'<div class="metric-pill"><div class="metric-label">{msg_labels["temperature"]}</div><div class="metric-value">{temp_disp}</div></div>'
-                        f'<div class="metric-pill"><div class="metric-label">{msg_labels["sky_condition"]}</div><div class="metric-value" style="font-size:0.95rem;">{cond_display}</div></div>'
-                        f'<div class="metric-pill"><div class="metric-label">{msg_labels["humidity"]}</div><div class="metric-value">{hum_disp}</div></div>'
-                        f'<div class="metric-pill"><div class="metric-label">{msg_labels["wind_speed"]}</div><div class="metric-value">{wind_disp}</div></div>'
-                        '</div>'
-                    )
-                    st.markdown(metrics_html, unsafe_allow_html=True)
+                        metrics_html = (
+                            '<div class="metrics-dashboard">'
+                            f'<div class="metric-pill"><div class="metric-label">{msg_labels["location"]}</div><div class="metric-value" style="font-size:0.98rem;">{loc_display}</div></div>'
+                            f'<div class="metric-pill"><div class="metric-label">{msg_labels["temperature"]}</div><div class="metric-value">{temp_disp}</div></div>'
+                            f'<div class="metric-pill"><div class="metric-label">{msg_labels["sky_condition"]}</div><div class="metric-value" style="font-size:0.95rem;">{cond_display}</div></div>'
+                            f'<div class="metric-pill"><div class="metric-label">{msg_labels["humidity"]}</div><div class="metric-value">{hum_disp}</div></div>'
+                            f'<div class="metric-pill"><div class="metric-label">{msg_labels["wind_speed"]}</div><div class="metric-value">{wind_disp}</div></div>'
+                            '</div>'
+                        )
+                        st.markdown(metrics_html, unsafe_allow_html=True)
 
                 st.markdown(msg["content"], unsafe_allow_html=True)
 
@@ -1397,16 +1533,17 @@ if active_input:
 
     # Display Assistant Response
     with st.chat_message("assistant", avatar="🤖"):
-        live_metrics_html = (
-            '<div class="metrics-dashboard">'
-            f'<div class="metric-pill"><div class="metric-label">{labels["location"]}</div><div class="metric-value" style="font-size:0.98rem;">{localized_loc}</div></div>'
-            f'<div class="metric-pill"><div class="metric-label">{labels["temperature"]}</div><div class="metric-value">{live_temp}</div></div>'
-            f'<div class="metric-pill"><div class="metric-label">{labels["sky_condition"]}</div><div class="metric-value" style="font-size:0.95rem;">{localized_cond}</div></div>'
-            f'<div class="metric-pill"><div class="metric-label">{labels["humidity"]}</div><div class="metric-value">{live_hum}</div></div>'
-            f'<div class="metric-pill"><div class="metric-label">{labels["wind_speed"]}</div><div class="metric-value">{live_wind}</div></div>'
-            '</div>'
-        )
-        st.markdown(live_metrics_html, unsafe_allow_html=True)
+        if not analysis.get("cards_html"):
+            live_metrics_html = (
+                '<div class="metrics-dashboard">'
+                f'<div class="metric-pill"><div class="metric-label">{labels["location"]}</div><div class="metric-value" style="font-size:0.98rem;">{localized_loc}</div></div>'
+                f'<div class="metric-pill"><div class="metric-label">{labels["temperature"]}</div><div class="metric-value">{live_temp}</div></div>'
+                f'<div class="metric-pill"><div class="metric-label">{labels["sky_condition"]}</div><div class="metric-value" style="font-size:0.95rem;">{localized_cond}</div></div>'
+                f'<div class="metric-pill"><div class="metric-label">{labels["humidity"]}</div><div class="metric-value">{live_hum}</div></div>'
+                f'<div class="metric-pill"><div class="metric-label">{labels["wind_speed"]}</div><div class="metric-value">{live_wind}</div></div>'
+                '</div>'
+            )
+            st.markdown(live_metrics_html, unsafe_allow_html=True)
 
         st.markdown(display_content, unsafe_allow_html=True)
 
