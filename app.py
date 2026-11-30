@@ -651,61 +651,34 @@ for msg in st.session_state.chat_messages:
             if msg.get("is_error"):
                 st.markdown(f'<div class="status-card-warning">⚠️ {msg["content"]}</div>', unsafe_allow_html=True)
             else:
-                # 1. Metric Cards Dashboard
+                # 1. Metric Cards Dashboard (Rendered cleanly without markdown indentation)
                 if "data" in msg and msg["data"]:
                     d = msg["data"]
-                    st.markdown(f"""
-                    <div class="metrics-dashboard">
-                        <div class="metric-pill">
-                            <div class="metric-label">Location</div>
-                            <div class="metric-value" style="font-size:1.05rem;">{d['city']}, {d['country']}</div>
-                        </div>
-                        <div class="metric-pill">
-                            <div class="metric-label">Temperature</div>
-                            <div class="metric-value">{d['temp']}°C</div>
-                        </div>
-                        <div class="metric-pill">
-                            <div class="metric-label">Sky Condition</div>
-                            <div class="metric-value" style="font-size:0.92rem;">{d['condition']}</div>
-                        </div>
-                        <div class="metric-pill">
-                            <div class="metric-label">Humidity</div>
-                            <div class="metric-value">{d['humidity']}%</div>
-                        </div>
-                        <div class="metric-pill">
-                            <div class="metric-label">Wind Speed</div>
-                            <div class="metric-value">{d['wind_speed']} m/s</div>
-                        </div>
-                    </div>
-                    """, unsafe_allow_html=True)
+                    metrics_html = (
+                        '<div class="metrics-dashboard">'
+                        f'<div class="metric-pill"><div class="metric-label">Location</div><div class="metric-value" style="font-size:1.05rem;">{d["city"]}, {d["country"]}</div></div>'
+                        f'<div class="metric-pill"><div class="metric-label">Temperature</div><div class="metric-value">{d["temp"]}°C</div></div>'
+                        f'<div class="metric-pill"><div class="metric-label">Sky Condition</div><div class="metric-value" style="font-size:0.92rem;">{d["condition"]}</div></div>'
+                        f'<div class="metric-pill"><div class="metric-label">Humidity</div><div class="metric-value">{d["humidity"]}%</div></div>'
+                        f'<div class="metric-pill"><div class="metric-label">Wind Speed</div><div class="metric-value">{d["wind_speed"]} m/s</div></div>'
+                        '</div>'
+                    )
+                    st.markdown(metrics_html, unsafe_allow_html=True)
 
-                    # 2. Forecast Timeline Cards (if available)
-                    if d.get("forecast_timeline"):
-                        timeline_html = '<div class="forecast-grid">'
-                        for f in d["forecast_timeline"]:
-                            timeline_html += f"""
-                            <div class="forecast-card">
-                                <div class="forecast-time">{f['time']}</div>
-                                <div class="forecast-temp">{f['temp']}°C</div>
-                                <div class="forecast-desc">{f['desc']}</div>
-                            </div>
-                            """
-                        timeline_html += '</div>'
-                        st.markdown(timeline_html, unsafe_allow_html=True)
+                # 2. Main Translated Narrative
+                st.markdown(f'<div style="font-size: 1.02rem; line-height: 1.6; color: #f1f5f9; margin-bottom: 8px;">{msg["content"]}</div>', unsafe_allow_html=True)
 
-                # 3. Main Translated Narrative
-                st.markdown(f'<div style="font-size: 1.02rem; line-height: 1.6; color: #f1f5f9;">{msg["content"]}</div>', unsafe_allow_html=True)
-
-                # 4. Voice Audio Player
+                # 3. Voice Audio Player
                 if msg.get("audio"):
-                    st.markdown(f"""
-                    <div class="audio-player-card">
-                        <div class="audio-header">
-                            <span>🔊 Spoken Narration</span>
-                            <span class="audio-badge">{msg.get('lang_label', 'Voice')}</span>
-                        </div>
-                    </div>
-                    """, unsafe_allow_html=True)
+                    audio_html = (
+                        '<div class="audio-player-card">'
+                        '<div class="audio-header">'
+                        '<span>🔊 Spoken Narration</span>'
+                        f'<span class="audio-badge">{msg.get("lang_label", "Voice")}</span>'
+                        '</div>'
+                        '</div>'
+                    )
+                    st.markdown(audio_html, unsafe_allow_html=True)
                     st.audio(msg["audio"], format="audio/mp3")
 
 # =============================================================================
@@ -753,59 +726,32 @@ if active_input:
 
     # Display Assistant Response
     with st.chat_message("assistant", avatar="🤖"):
-        # Metrics Dashboard
-        st.markdown(f"""
-        <div class="metrics-dashboard">
-            <div class="metric-pill">
-                <div class="metric-label">Location</div>
-                <div class="metric-value" style="font-size:1.05rem;">{analysis['city']}, {analysis['country']}</div>
-            </div>
-            <div class="metric-pill">
-                <div class="metric-label">Temperature</div>
-                <div class="metric-value">{analysis['temp']}°C</div>
-            </div>
-            <div class="metric-pill">
-                <div class="metric-label">Sky Condition</div>
-                <div class="metric-value" style="font-size:0.92rem;">{analysis['condition']}</div>
-            </div>
-            <div class="metric-pill">
-                <div class="metric-label">Humidity</div>
-                <div class="metric-value">{analysis['humidity']}%</div>
-            </div>
-            <div class="metric-pill">
-                <div class="metric-label">Wind Speed</div>
-                <div class="metric-value">{analysis['wind_speed']} m/s</div>
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
+        # 1. Metrics Dashboard (Rendered cleanly without markdown indentation)
+        live_metrics_html = (
+            '<div class="metrics-dashboard">'
+            f'<div class="metric-pill"><div class="metric-label">Location</div><div class="metric-value" style="font-size:1.05rem;">{analysis["city"]}, {analysis["country"]}</div></div>'
+            f'<div class="metric-pill"><div class="metric-label">Temperature</div><div class="metric-value">{analysis["temp"]}°C</div></div>'
+            f'<div class="metric-pill"><div class="metric-label">Sky Condition</div><div class="metric-value" style="font-size:0.92rem;">{analysis["condition"]}</div></div>'
+            f'<div class="metric-pill"><div class="metric-label">Humidity</div><div class="metric-value">{analysis["humidity"]}%</div></div>'
+            f'<div class="metric-pill"><div class="metric-label">Wind Speed</div><div class="metric-value">{analysis["wind_speed"]} m/s</div></div>'
+            '</div>'
+        )
+        st.markdown(live_metrics_html, unsafe_allow_html=True)
 
-        # Forecast Timeline Cards (if available)
-        if analysis.get("forecast_timeline"):
-            timeline_html = '<div class="forecast-grid">'
-            for f in analysis["forecast_timeline"]:
-                timeline_html += f"""
-                <div class="forecast-card">
-                    <div class="forecast-time">{f['time']}</div>
-                    <div class="forecast-temp">{f['temp']}°C</div>
-                    <div class="forecast-desc">{f['desc']}</div>
-                </div>
-                """
-            timeline_html += '</div>'
-            st.markdown(timeline_html, unsafe_allow_html=True)
+        # 2. Main narrative text
+        st.markdown(f'<div style="font-size: 1.02rem; line-height: 1.6; color: #f1f5f9; margin-bottom: 8px;">{translated_text}</div>', unsafe_allow_html=True)
 
-        # Main narrative text
-        st.markdown(f'<div style="font-size: 1.02rem; line-height: 1.6; color: #f1f5f9;">{translated_text}</div>', unsafe_allow_html=True)
-
-        # Audio player
+        # 3. Audio player
         if audio_data:
-            st.markdown(f"""
-            <div class="audio-player-card">
-                <div class="audio-header">
-                    <span>🔊 Spoken Narration</span>
-                    <span class="audio-badge">{selected_lang_name}</span>
-                </div>
-            </div>
-            """, unsafe_allow_html=True)
+            live_audio_html = (
+                '<div class="audio-player-card">'
+                '<div class="audio-header">'
+                '<span>🔊 Spoken Narration</span>'
+                f'<span class="audio-badge">{selected_lang_name}</span>'
+                '</div>'
+                '</div>'
+            )
+            st.markdown(live_audio_html, unsafe_allow_html=True)
             st.audio(audio_data, format="audio/mp3")
 
     # Record message history
