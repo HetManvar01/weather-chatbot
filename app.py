@@ -146,14 +146,14 @@ st.markdown("""
         border: 1px solid rgba(56, 189, 248, 0.25);
         border-radius: 12px;
         padding: 10px 14px;
-        margin-top: 12px;
+        margin-top: 14px;
+        margin-bottom: 12px !important;
     }
     .audio-header {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        margin-bottom: 6px;
-        font-size: 0.82rem;
+        font-size: 0.85rem;
         color: var(--accent-cyan);
         font-weight: 600;
     }
@@ -163,6 +163,10 @@ st.markdown("""
         border-radius: 6px;
         padding: 2px 8px;
         font-size: 0.72rem;
+    }
+    [data-testid="stAudio"] {
+        margin-top: 8px !important;
+        margin-bottom: 10px !important;
     }
 
     .status-card-warning {
@@ -1455,7 +1459,7 @@ for msg in st.session_state.chat_messages:
 
                 if msg.get("audio"):
                     audio_html = (
-                        '<div class="audio-player-card">'
+                        '<div class="audio-player-card" style="margin-bottom: 14px;">'
                         '<div class="audio-header">'
                         f'<span>🔊 {msg_labels["spoken_narration"]}</span>'
                         f'<span class="audio-badge">{msg.get("lang_label", "Voice")}</span>'
@@ -1548,7 +1552,7 @@ if active_input:
 
         if audio_data:
             live_audio_html = (
-                '<div class="audio-player-card">'
+                '<div class="audio-player-card" style="margin-bottom: 14px;">'
                 '<div class="audio-header">'
                 f'<span>🔊 {labels["spoken_narration"]}</span>'
                 f'<span class="audio-badge">{selected_lang_name}</span>'
