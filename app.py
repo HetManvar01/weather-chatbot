@@ -1,4 +1,4 @@
-import streamlit as st
+﻿import streamlit as st
 import requests
 import datetime
 import urllib.parse
@@ -294,6 +294,20 @@ def get_country_name(country_code: str, lang_code: str) -> str:
     if code in COUNTRY_NAMES:
         return COUNTRY_NAMES[code].get(lang_code, COUNTRY_NAMES[code]["en"])
     return code
+
+# Digits Localization (Gujarati: ૦-૯, Hindi: ०-९, English/French/Spanish: 0-9)
+GUJARATI_DIGITS = str.maketrans("0123456789", "\u0AE6\u0AE7\u0AE8\u0AE9\u0AEA\u0AEB\u0AEC\u0AED\u0AEE\u0AEF")
+HINDI_DIGITS = str.maketrans("0123456789", "\u0966\u0967\u0968\u0969\u096A\u096B\u096C\u096D\u096E\u096F")
+
+def localize_digits(text: str, lang_code: str) -> str:
+    if not text:
+        return text
+    text_str = str(text)
+    if lang_code == "gu":
+        return text_str.translate(GUJARATI_DIGITS)
+    elif lang_code == "hi":
+        return text_str.translate(HINDI_DIGITS)
+    return text_str
 
 # =============================================================================
 # 4. BULLETPROOF TRANSLATION SYSTEM
