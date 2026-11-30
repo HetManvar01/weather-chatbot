@@ -1429,12 +1429,11 @@ for msg in st.session_state.chat_messages:
             if msg.get("is_error"):
                 st.markdown(f'<div class="status-card-warning">⚠️ {msg["content"]}</div>', unsafe_allow_html=True)
             else:
+                msg_lang = msg.get("lang_code", current_lang)
+                msg_labels = UI_LABELS.get(msg_lang, UI_LABELS["en"])
                 if "data" in msg and msg["data"]:
                     d = msg["data"]
                     if not d.get("cards_html"):
-                        msg_lang = msg.get("lang_code", current_lang)
-                        msg_labels = UI_LABELS.get(msg_lang, UI_LABELS["en"])
-                        
                         loc_display = d.get("localized_loc", f"{d['city']}, {d['country']}")
                         cond_display = localize_condition(d.get('condition', ''), msg_lang)
                         temp_disp = localize_digits(f"{d['temp']}°C", msg_lang)
