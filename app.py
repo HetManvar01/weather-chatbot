@@ -1,28 +1,27 @@
 import streamlit as st
 import requests
 import os
-import re
+from io import BytesIO
 from anthropic import Anthropic
 from deep_translator import GoogleTranslator, MyMemoryTranslator
 from gtts import gTTS
-from io import BytesIO
 
-# --------------------------------------------------
+# ==========================================
 # PAGE CONFIGURATION
-# --------------------------------------------------
+# ==========================================
 
 st.set_page_config(
-    page_title="Multilingual Weather Chatbot",
+    page_title="Multilingual AI Weather Chatbot",
     page_icon="🌦️",
     layout="centered"
 )
 
-st.title("🌦️ Multilingual Weather Chatbot")
-st.caption("Chat naturally, check weather and listen to replies in your language.")
+st.title("🌦️ AI Weather Chatbot")
+st.caption("Chat in your preferred language and listen to AI responses.")
 
-# --------------------------------------------------
-# LANGUAGE SETTINGS
-# --------------------------------------------------
+# ==========================================
+# LANGUAGES
+# ==========================================
 
 LANGUAGES = {
     "English": "en",
@@ -40,22 +39,40 @@ TTS_CODES = {
     "es": "es"
 }
 
-# --------------------------------------------------
-# API CONFIGURATION
-# --------------------------------------------------
+# ==========================================
+# API KEYS
+# ==========================================
 
 def get_secret(key):
     try:
-        return st.secrets.get(key, "")
+        return st.secrets.get(key, os.getenv(key, ""))
     except Exception:
         return os.getenv(key, "")
 
 
+# ==========================================
+# SESSION STATE
+# ==========================================
+
+if "chat_history" not in st.session_state:
+    st.session_state.chat_history = []
+
+if "api_history" not in st.session_state:
+    st.session_state.api_history = []
+
+if "last_language" not in st.session_state:
+    st.session_state.last_language = "en"
+
+# ==========================================
+# SIDEBAR
+# ==========================================
+
 with st.sidebar:
+
     st.header("⚙️ Settings")
 
     language_name = st.selectbox(
-        "Choose your language",
+        "Select Language",
         list(LANGUAGES.keys())
     )
 
@@ -75,114 +92,153 @@ with st.sidebar:
 
     st.divider()
 
-    st.markdown("### About")
-    st.write("• Multilingual AI conversation")
-    st.write("• Live weather information")
-    st.write("• Text translation")
-    st.write("• Text-to-speech audio")
+    st.subheader("🌍 Weather Location")
+
+    city = st.text_input(
+        "City Name",
+        placeholder="Example: Ahmedabad"
+    )
+
+    country = st.text_input(
+        "Country Code",
+        placeholder="Example: IN, US, GB"
+    )
+
+    st.caption("Country code is optional. Examples: IN = India, US = USA.")
 
     if st.button("🗑️ Clear Chat", use_container_width=True):
         st.session_state.chat_history = []
         st.session_state.api_history = []
         st.rerun()
 
+    st.divider()
 
-# --------------------------------------------------
-# SESSION STATE
-# --------------------------------------------------
-
-if "chat_history" not in st.session_state:
-    st.session_state.chat_history = []
-
-if "api_history" not in st.session_state:
-    st.session_state.api_history = []
+    st.write("Supported languages:")
+    st.write("🇬🇧 English")
+    st.write("🇮🇳 Hindi")
+    st.write("🇮🇳 Gujarati")
+    st.write("🇫🇷 French")
+    st.write("🇪🇸 Spanish")
 
 
-# --------------------------------------------------
+# ==========================================
 # TRANSLATION FUNCTION
-# --------------------------------------------------
+# ==========================================
 
 def translate_text(text, target_language):
 
     if target_language == "en":
         return text
 
+    # First service: Google Translator
     try:
-        translated = GoogleTranslator(
+        result = GoogleTranslator(
             source="auto",
             target=target_language
         ).translate(text)
 
-        if translated:
-            return translated
+        if result:
+            return result
 
-    except Exception:
-        pass
+    except Exception as e:
+        print("Google Translator Error:", e)
 
+    # Second service: MyMemory
     try:
-        translated = MyMemoryTranslator(
-            source="en",
+        result = MyMemoryTranslator(
+            source="auto",
             target=target_language
         ).translate(text)
 
-        if translated:
-            return translated
+        if result:
+            return result
 
-    except Exception:
-        pass
+    except Exception as e:
+        print("MyMemory Translator Error:", e)
 
-    raise RuntimeError(
-        "Translation services are unavailable. Please try again."
-    )
+    # Safe fallback
+    return None
 
 
-# --------------------------------------------------
+# ==========================================
 # WEATHER FUNCTION
-# --------------------------------------------------
+# ==========================================
 
-def get_weather(city, api_key):
+def get_weather(city_name, country_code, api_key):
 
     if not api_key:
         return "Weather API key is missing."
 
-    url = "https://api.openweathermap.org/data/2.5/weather"
+    if not city_name.strip():
+        return "Please enter a city name in the sidebar."
 
-    params = {
-        "q": city,
-        "appid": api_key,
-        "units": "metric"
-    }
+    location = city_name.strip()
+
+    if country_code.strip():
+        location += "," + country_code.strip()
 
     try:
-        response = requests.get(
-            url,
-            params=params,
+        # Geocoding API
+        geo_url = "https://api.openweathermap.org/geo/1.0/direct"
+
+        geo_response = requests.get(
+            geo_url,
+            params={
+                "q": location,
+                "limit": 1,
+                "appid": api_key
+            },
             timeout=15
         )
 
-        data = response.json()
+        geo_response.raise_for_status()
 
-        if response.status_code != 200:
-            return f"Weather API error: {data.get('message', 'Unknown error')}"
+        geo_data = geo_response.json()
+
+        if not geo_data:
+            return "City not found. Please check the city and country."
+
+        lat = geo_data[0]["lat"]
+        lon = geo_data[0]["lon"]
+
+        city_name = geo_data[0]["name"]
+        country_name = geo_data[0].get("country", "")
+
+        # Current Weather API
+        weather_url = "https://api.openweathermap.org/data/2.5/weather"
+
+        response = requests.get(
+            weather_url,
+            params={
+                "lat": lat,
+                "lon": lon,
+                "appid": api_key,
+                "units": "metric"
+            },
+            timeout=15
+        )
+
+        response.raise_for_status()
+
+        data = response.json()
 
         temperature = data["main"]["temp"]
         feels_like = data["main"]["feels_like"]
         humidity = data["main"]["humidity"]
         description = data["weather"][0]["description"]
         wind_speed = data["wind"]["speed"]
-        city_name = data["name"]
-        country = data["sys"]["country"]
 
-        weather_report = f"""
-        City: {city_name}, {country}
-        Temperature: {temperature}°C
-        Feels like: {feels_like}°C
-        Weather condition: {description}
-        Humidity: {humidity}%
-        Wind speed: {wind_speed} m/s
-        """
+        return f"""
+City: {city_name}, {country_name}
+Temperature: {temperature}°C
+Feels Like: {feels_like}°C
+Weather: {description}
+Humidity: {humidity}%
+Wind Speed: {wind_speed} m/s
+"""
 
-        return weather_report
+    except requests.exceptions.HTTPError:
+        return "Weather service returned an error. Check your API key and city."
 
     except requests.exceptions.RequestException:
         return "Unable to connect to the weather service."
@@ -191,93 +247,84 @@ def get_weather(city, api_key):
         return f"Weather error: {str(e)}"
 
 
-# --------------------------------------------------
-# CITY EXTRACTION
-# --------------------------------------------------
+# ==========================================
+# AI RESPONSE FUNCTION
+# ==========================================
 
-def extract_city(text):
-
-    patterns = [
-        r"\bweather\s+(?:in|at|for)\s+([a-zA-Z\s,]+?)(?:\?|\.|$)",
-        r"\btemperature\s+(?:in|at|for)\s+([a-zA-Z\s,]+?)(?:\?|\.|$)",
-        r"\bforecast\s+(?:in|for|at)\s+([a-zA-Z\s,]+?)(?:\?|\.|$)",
-        r"\b(?:in|at)\s+([a-zA-Z\s]+?)\s+(?:weather|temperature)\b"
-    ]
-
-    for pattern in patterns:
-        match = re.search(pattern, text, re.IGNORECASE)
-
-        if match:
-            return match.group(1).strip()
-
-    return None
-
-
-# --------------------------------------------------
-# CLAUDE AI RESPONSE
-# --------------------------------------------------
-
-def get_ai_response(user_message, anthropic_key, weather_key):
+def get_ai_response(user_message):
 
     if not anthropic_key:
-        raise ValueError("Please enter your Claude API key in the sidebar.")
+        raise ValueError("Please enter your Claude API key.")
 
-    # Convert user's message into English for processing
+    # Translate user input into English
     english_message = translate_text(user_message, "en")
 
-    # Detect weather-related questions
+    if not english_message:
+        raise RuntimeError(
+            "Translation service busy. Please try again."
+        )
+
+    # Detect weather questions
     weather_keywords = [
         "weather",
         "temperature",
         "forecast",
         "rain",
+        "humidity",
+        "wind",
         "climate"
     ]
 
     weather_context = ""
 
-    if any(word in english_message.lower() for word in weather_keywords):
+    if any(
+        word in english_message.lower()
+        for word in weather_keywords
+    ):
 
-        city = extract_city(english_message)
+        if city.strip():
 
-        if city:
-            weather_context = get_weather(city, weather_key)
-
-        else:
-            weather_context = (
-                "The user has asked about weather but has not "
-                "provided a city. Ask them which city they mean."
+            weather_context = get_weather(
+                city,
+                country,
+                weather_key
             )
 
-    # Add live weather data to the question
+        else:
+
+            weather_context = (
+                "No city was provided in the sidebar. "
+                "Ask the user to enter a city and country."
+            )
+
     final_message = english_message
 
     if weather_context:
         final_message += (
-            "\n\nLIVE WEATHER INFORMATION:\n"
+            "\n\nWeather information:\n"
             + weather_context
-            + "\nUse this data when answering weather questions."
         )
 
     client = Anthropic(api_key=anthropic_key)
 
     response = client.messages.create(
-        model="claude-sonnet-5-5",
+        model="claude-sonnet-4-5",
         max_tokens=1500,
-        system="""
-You are a friendly multilingual AI weather assistant.
 
-Your responsibilities:
+        system="""
+You are a friendly AI assistant and weather chatbot.
+
+Instructions:
 1. Answer general questions naturally.
 2. Help users understand weather information.
-3. Use provided live weather data when available.
-4. Never invent live weather information.
-5. If the city is missing, ask the user for the city.
-6. Keep answers clear, helpful and conversational.
-7. The application will translate your English response
-   into the user's selected language.
-8. Return your response in English.
+3. Use supplied weather data for weather questions.
+4. Never invent live weather data.
+5. If city is missing, ask the user to provide one.
+6. Keep answers simple and conversational.
+7. Respond in English because the application
+   will translate your response into the selected language.
 """,
+
         messages=st.session_state.api_history + [
             {
                 "role": "user",
@@ -288,7 +335,7 @@ Your responsibilities:
 
     ai_response = response.content[0].text
 
-    # Save English conversation for future context
+    # Save conversation context
     st.session_state.api_history.append({
         "role": "user",
         "content": final_message
@@ -299,18 +346,25 @@ Your responsibilities:
         "content": ai_response
     })
 
-    # Translate answer into selected language
+    # Translate AI response
     translated_response = translate_text(
         ai_response,
         selected_language
     )
 
+    if not translated_response:
+        return (
+            ai_response
+            + "\n\n⚠️ Translation service is busy. "
+            "This response is in English."
+        )
+
     return translated_response
 
 
-# --------------------------------------------------
-# TEXT TO SPEECH FUNCTION
-# --------------------------------------------------
+# ==========================================
+# TEXT TO SPEECH
+# ==========================================
 
 def generate_audio(text, language):
 
@@ -329,9 +383,9 @@ def generate_audio(text, language):
     return audio_buffer
 
 
-# --------------------------------------------------
-# DISPLAY OLD CHAT HISTORY
-# --------------------------------------------------
+# ==========================================
+# DISPLAY CHAT HISTORY
+# ==========================================
 
 for index, chat in enumerate(st.session_state.chat_history):
 
@@ -342,7 +396,7 @@ for index, chat in enumerate(st.session_state.chat_history):
         if chat["role"] == "assistant":
 
             if st.button(
-                "🔊 Listen",
+                "🔊 Play Audio",
                 key=f"audio_{index}"
             ):
 
@@ -358,15 +412,15 @@ for index, chat in enumerate(st.session_state.chat_history):
                     )
 
                 except Exception as e:
-                    st.error(f"Audio generation failed: {e}")
+                    st.error(f"Audio error: {e}")
 
 
-# --------------------------------------------------
+# ==========================================
 # CHAT INPUT
-# --------------------------------------------------
+# ==========================================
 
 user_input = st.chat_input(
-    "Type your message here..."
+    "Type your message..."
 )
 
 if user_input:
@@ -380,17 +434,14 @@ if user_input:
     with st.chat_message("user"):
         st.markdown(user_input)
 
-    # Generate AI response
+    # Generate assistant response
     with st.chat_message("assistant"):
 
-        with st.spinner("Thinking..."):
+        with st.spinner("AI is thinking..."):
 
             try:
-                answer = get_ai_response(
-                    user_input,
-                    anthropic_key,
-                    weather_key
-                )
+
+                answer = get_ai_response(user_input)
 
                 st.markdown(answer)
 
@@ -399,8 +450,9 @@ if user_input:
                     "content": answer
                 })
 
-                # Audio generation
+                # Generate audio
                 try:
+
                     audio = generate_audio(
                         answer,
                         selected_language
@@ -411,18 +463,17 @@ if user_input:
                         format="audio/mp3"
                     )
 
-                except Exception as audio_error:
+                except Exception as e:
+
                     st.warning(
-                        f"Audio unavailable: {audio_error}"
+                        f"Audio generation unavailable: {e}"
                     )
 
             except Exception as e:
 
-                error_message = f"Sorry, something went wrong: {e}"
-
-                st.error(error_message)
+                st.error(f"Error: {e}")
 
                 st.session_state.chat_history.append({
                     "role": "assistant",
-                    "content": error_message
+                    "content": f"Error: {e}"
                 })
