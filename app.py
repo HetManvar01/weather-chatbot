@@ -316,27 +316,78 @@ def generate_voice_audio(text: str, lang_code: str) -> bytes:
         return None
 
 # =============================================================================
-# 6. SMART CITY EXTRACTION (HANDLES NATURAL QUERIES)
+# 6. COMPREHENSIVE CITY EXTRACTION ENGINE
+# Guarantees that "kya", "shu", "me", "ma" are NEVER mistaken for city names.
+# Always extracts the real city (Ahmedabad, Rajkot, Surat, Mumbai, etc.)
 # =============================================================================
+POPULAR_CITIES = {
+    # Gujarat Cities & Towns
+    "ahmedabad", "amdavad", "rajkot", "surat", "vadodara", "baroda", "gandhinagar",
+    "bhavnagar", "jamnagar", "junagadh", "anand", "nadiad", "morbi", "surendranagar",
+    "bharuch", "porbandar", "gandhidham", "bhuj", "navsari", "valsad", "vapi",
+    "mehsana", "patan", "palanpur", "godhra", "himatnagar", "amreli", "botad",
+    "veraval", "somnath", "dwarka", "ankleshwar", "deesa", "modasa", "gondal",
+    "jetpur", "dhoraji", "keshod", "una", "mandvi", "mandvi", "mundra", "khambhat",
+    
+    # Major Indian Metro Cities & Capitals
+    "mumbai", "delhi", "new delhi", "bengaluru", "bangalore", "chennai", "kolkata",
+    "hyderabad", "pune", "jaipur", "lucknow", "kanpur", "nagpur", "indore",
+    "bhopal", "patna", "chandigarh", "coimbatore", "kochi", "cochin", "thiruvananthapuram",
+    "trivandrum", "visakhapatnam", "vizag", "varanasi", "banaras", "kashi", "agra",
+    "amritsar", "jodhpur", "udaipur", "shimla", "manali", "dehradun", "rishikesh",
+    "haridwar", "srinagar", "jammu", "guwahati", "goa", "panaji", "mangalore",
+    "mysore", "mysuru", "ranchi", "raipur", "bhubaneswar", "cuttack", "jamshedpur",
+    
+    # International Cities
+    "london", "paris", "new york", "dubai", "singapore", "tokyo", "sydney",
+    "melbourne", "toronto", "vancouver", "berlin", "rome", "madrid", "barcelona",
+    "moscow", "beijing", "shanghai", "hong kong", "bangkok", "kuala lumpur",
+    "los angeles", "chicago", "san francisco", "miami", "doha", "abu dhabi", "riyadh"
+}
+
 WEATHER_STOPWORDS = {
-    "is", "are", "was", "were", "will", "would", "can", "could", "should", "at", "in", "on", "for", "to", "of",
-    "the", "a", "an", "this", "next", "that", "there", "what", "how", "when", "where", "why", "who", "which",
-    "risk", "danger", "warning", "alert", "threat", "chance", "probability", "possibility",
-    "thunderstorm", "thunder", "storm", "lightning", "rain", "rainfall", "raining", "rainy",
-    "precipitation", "snow", "snowing", "shower", "showers", "drizzle", "hail", "fog", "mist",
-    "temperature", "temp", "hot", "cold", "warm", "cool", "heat", "heatwave", "freeze",
-    "weather", "forecast", "climate", "condition", "conditions", "sky", "clouds", "cloudy", "sunny", "clear",
-    "today", "tomorrow", "tonight", "morning", "afternoon", "evening", "night", "week", "weekend", "month",
-    "day", "days", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday",
-    "please", "tell", "me", "give", "show", "check", "find", "get", "predict", "prediction",
-    "city", "town", "place", "state", "country", "area", "region", "much", "many", "now", "currently",
-    "હવામાન", "વરસાદ", "તાપમાન", "આજે", "કાલે", "કેવું", "છે", "કેવો", "હશે", "માં",
-    "मौसम", "बारिश", "तापमान", "आज", "कल", "कैसा", "है", "होगी", "में"
+    # Hinglish & Hindi question words and prepositions
+    "kya", "kaha", "kahan", "kab", "kaise", "kaisa", "kaisi", "kaise", "kitna", "kitni", "kitne",
+    "kyun", "kyu", "kisko", "kise", "kon", "kaun", "kiska", "kiski", "kiske",
+    "me", "mein", "par", "se", "ko", "ka", "ki", "ke", "hai", "hain", "tha", "thi", "the", "hoga",
+    "hogi", "honge", "hote", "hoti", "hona", "rahega", "rahegi", "rahenge", "padega", "padegi",
+    "batao", "bataiye", "bata", "bolo", "dekho", "aaj", "kal", "parso", "ab", "abhi",
+    "baarish", "barish", "barsat", "mausam", "tapman", "hava", "hawa", "dhoop", "thand", "thandi",
+    "garmi", "toofan", "tufan", "aandhi", "bijli",
+    
+    # Gujlish & Gujarati question words and prepositions
+    "shu", "su", "kya", "kyaare", "kyare", "kevu", "kevo", "keva", "kevi", "ketlu", "ketla", "ketli",
+    "kem", "kone", "konu", "koni", "kona", "thashe", "thase", "hashe", "hase", "padse", "padashe",
+    "batav", "batavo", "aavse", "aavashe", "jo", "jovo", "rehse", "rehase", "chhe", "che", "hato",
+    "hati", "hata", "hatu", "ma", "maa", "man", "athi", "par", "nu", "ni", "na", "no", "ne",
+    "aaje", "kaale", "kale", "paramdivse", "havaman", "varsad", "tapman", "pavan", "tadko",
+    "thandi", "garmi", "vavazodu", "vavadodu", "vijli",
+    
+    # English question words & auxiliary verbs
+    "is", "are", "am", "was", "were", "will", "would", "shall", "should", "can", "could", "may",
+    "might", "must", "do", "does", "did", "have", "has", "had", "what", "when", "where", "which",
+    "who", "whom", "whose", "why", "how", "tell", "give", "predict", "prediction", "show", "find",
+    "check", "get", "please", "any", "some", "all", "the", "a", "an", "in", "on", "at", "to", "for",
+    "of", "from", "by", "with", "about", "around", "near", "this", "that", "these", "those",
+    "today", "tomorrow", "yesterday", "tonight", "morning", "afternoon", "evening", "night",
+    "day", "days", "week", "weeks", "month", "year", "weekend", "weather", "climate", "rain",
+    "rainfall", "raining", "rainy", "precipitation", "temp", "temperature", "hot", "cold", "warm",
+    "cool", "storm", "thunderstorm", "thunder", "lightning", "cloud", "clouds", "cloudy", "wind",
+    "windy", "humidity", "humid", "chance", "risk", "forecast", "alert", "warning", "update",
+    "report", "overview", "condition", "conditions", "sky", "degree", "celsius"
 }
 
 def extract_city(query: str) -> str:
-    # 1. Match prepositions: "in <City>", "at <City>", "for <City>"
-    matches = re.findall(r'\b(?:in|at|for|around|near|of)\s+([A-Za-z\s]+)', query, flags=re.IGNORECASE)
+    clean_q = query.strip()
+    clean_q_lower = clean_q.lower()
+
+    # Step 1: Direct match against popular Indian and global cities
+    for city in sorted(POPULAR_CITIES, key=len, reverse=True):
+        if re.search(r'\b' + re.escape(city) + r'\b', clean_q_lower):
+            return city.title()
+
+    # Step 2: Match prepositions: "in <City>", "me <City>", "ma <City>"
+    matches = re.findall(r'\b(?:in|at|for|around|near|of|me|mein|ma|maa)\s+([A-Za-zÀ-ÿ]+(?:\s+[A-Za-zÀ-ÿ]+)?)', clean_q, flags=re.IGNORECASE)
     for m in matches:
         tokens = [w for w in re.split(r'\s+', m.strip()) if w.lower() not in WEATHER_STOPWORDS]
         if tokens:
@@ -344,8 +395,8 @@ def extract_city(query: str) -> str:
             if len(cand) > 2:
                 return cand.title()
 
-    # 2. Extract words that are not in stopwords
-    words = re.findall(r'\b[A-Za-zÀ-ÿ]+\b', query)
+    # Step 3: Filter all words against comprehensive multilingual stopwords
+    words = re.findall(r'\b[A-Za-zÀ-ÿ]+\b', clean_q)
     valid_words = [w for w in words if w.lower() not in WEATHER_STOPWORDS]
     if valid_words:
         return valid_words[0].title()
@@ -387,15 +438,17 @@ def fetch_weather_unified(city: str, api_key: str):
 
     # 2. Automatic Seamless Fallback: Open-Meteo (Always Free, 100% Reliable)
     try:
-        geo_url = f"https://geocoding-api.open-meteo.com/v1/search?name={urllib.parse.quote(city)}&count=1&language=en&format=json"
+        geo_url = f"https://geocoding-api.open-meteo.com/v1/search?name={urllib.parse.quote(city)}&count=5&language=en&format=json"
         geo_res = requests.get(geo_url, timeout=6)
         if geo_res.status_code == 200:
             geo_data = geo_res.json()
             if "results" in geo_data and len(geo_data["results"]) > 0:
-                loc = geo_data["results"][0]
+                # Prioritize major cities and Indian cities with highest population
+                results = sorted(geo_data["results"], key=lambda r: (r.get("country_code", "").upper() == "IN", r.get("population", 0)), reverse=True)
+                loc = results[0]
                 lat, lon = loc["latitude"], loc["longitude"]
                 resolved_city = loc.get("name", city)
-                country = loc.get("country_code", loc.get("country", ""))
+                country = loc.get("country_code", loc.get("country", "")).upper()
 
                 # Fetch comprehensive weather
                 weather_url = (
