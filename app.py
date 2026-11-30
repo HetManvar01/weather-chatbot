@@ -351,6 +351,14 @@ def generate_voice_audio(text: str, lang_code: str) -> bytes:
         if not clean.strip():
             return None
 
+        # Keep speech narration snappy (max 400 chars) for fast synthesis
+        if len(clean) > 400:
+            end_idx = max(clean[:400].rfind('.'), clean[:400].rfind('।'), clean[:400].rfind('?'))
+            if end_idx > 150:
+                clean = clean[:end_idx + 1]
+            else:
+                clean = clean[:400]
+
         tts = gTTS(text=clean, lang=lang_code, slow=False)
         audio_stream = io.BytesIO()
         tts.write_to_fp(audio_stream)
@@ -399,7 +407,8 @@ WEATHER_STOPWORDS = {
     "hati", "hata", "hatu", "ma", "maa", "man", "athi", "par", "nu", "ni", "na", "no", "ne",
     "aaje", "kaale", "kale", "paramdivse", "havaman", "varsad", "tapman", "pavan", "tadko",
     "thandi", "garmi", "vavazodu", "vavadodu", "vijli", "divas", "divaso", "details", "aapo",
-    "vishe", "mangu", "karo", "settings", "bhavishya", "aagahi", "agahi",
+    "vishe", "mangu", "karo", "settings", "bhavishya", "aagahi", "agahi", "wise", "vise",
+    "date", "time", "game", "etla", "puchhu", "aapse", "prediction", "hourly",
     
     "is", "are", "am", "was", "were", "will", "would", "shall", "should", "can", "could", "may",
     "might", "must", "do", "does", "did", "have", "has", "had", "what", "when", "where", "which",
@@ -478,7 +487,9 @@ def fetch_weather_unified(city: str, api_key: str):
                 weather_url = (
                     f"https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}"
                     f"&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m"
+                    f"&hourly=temperature_2m,relative_humidity_2m,precipitation_probability,weather_code,wind_speed_10m"
                     f"&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max"
+                    f"&forecast_days=16"
                     f"&timezone=auto"
                 )
                 w_res = requests.get(weather_url, timeout=6)
@@ -493,8 +504,116 @@ def fetch_weather_unified(city: str, api_key: str):
     return None, None, None, f"City not found: {city}. Please check the city spelling."
 
 # =============================================================================
-# 8. QUESTION-SPECIFIC WEATHER INTELLIGENCE ANALYSIS & REASONING
-# Accurately answers 5-Day Forecast, Rain Predictions, Thunderstorms, Temperatures!
+# 8. DYNAMIC DURATION & TIME-SLOT EXTRACTION ENGINE
+# Extracts any requested number of days (1-16) and detailed hourly time slots!
+# =============================================================================
+def extract_requested_days(query: str) -> tuple:
+    q_lower = query.lower()
+    
+    is_timewise = any(k in q_lower for k in [
+        "time", "time wise", "time-wise", "timewise", "hour", "hourly", "clock",
+        "સમય", "સમયવાર", "કલાક", "કલાકવાર", "સમય અનુસાર",
+        "समय", "समयवार", "घंटे", "घंटेवार", "समय अनुसार"
+    ])
+
+    # 1. Match digits 1-16
+    m_num = re.search(r'\b([1-9]|1[0-6])\s*(?:-|–|\s)?\s*(?:day|days|divas|divaso|din|dino|દિવસે?|દિવસો?|दिनो?|दिन)\b', q_lower)
+    if m_num:
+        return int(m_num.group(1)), is_timewise
+
+    # 2. Match Gujarati digits ૧-૧૬
+    m_gu = re.search(r'([૧૨૩૪૫૬૭૮૯]|૧[૦૧૨૩૪૫૬])\s*(?:-|–|\s)?\s*(?:day|days|divas|divaso|din|dino|દિવસે?|દિવસો?|दिनो?|दिन)', q_lower)
+    if m_gu:
+        gu_map = str.maketrans("૧૨૩૪૫૬૭૮૯૦", "1234567890")
+        return int(m_gu.group(1).translate(gu_map)), is_timewise
+
+    # 3. Match Devanagari digits १-१६
+    m_hi = re.search(r'([१२३४५६७८९]|१[०१२३४५६])\s*(?:-|–|\s)?\s*(?:day|days|divas|divaso|din|dino|દિવસે?|દિવસો?|दिनो?|दिन)', q_lower)
+    if m_hi:
+        hi_map = str.maketrans("१२३४५६७८९०", "1234567890")
+        return int(m_hi.group(1).translate(hi_map)), is_timewise
+
+    # 4. Word numbers
+    word_map = {
+        "one": 1, "ek": 1, "એક": 1, "एक": 1,
+        "two": 2, "be": 2, "do": 2, "બે": 2, "दो": 2,
+        "three": 3, "tran": 3, "teen": 3, "ત્રણ": 3, "तीन": 3,
+        "four": 4, "char": 4, "ચાર": 4, "चार": 4,
+        "five": 5, "panch": 5, "પાંચ": 5, "पांच": 5,
+        "six": 6, "chha": 6, "છ": 6, "छह": 6,
+        "seven": 7, "sat": 7, "saat": 7, "સાત": 7, "सात": 7,
+        "eight": 8, "aath": 8, "આઠ": 8, "आठ": 8,
+        "nine": 9, "nav": 9, "નવ": 9, "नौ": 9,
+        "ten": 10, "das": 10, "દસ": 10, "दस": 10,
+        "week": 7, "athvadiyu": 7, "અઠવાડિયું": 7, "हफ्ता": 7, "સાપ્તાહિક": 7,
+        "fortnight": 14, "two weeks": 14, "બે અઠવાડિયા": 14
+    }
+    for word, num in word_map.items():
+        if re.search(r'\b' + re.escape(word) + r'\b', q_lower):
+            return num, is_timewise
+
+    # 5. Tomorrow
+    if any(k in q_lower for k in ["tomorrow", "kaale", "kale", "kal", "આવતીકાલ", "કાલે", "कल"]):
+        return 1, True
+
+    # 6. Today
+    if any(k in q_lower for k in ["today", "aaje", "aaj", "આજે", "आज"]):
+        return 1, True
+
+    return 5, is_timewise
+
+
+def extract_time_slots_for_date(target_date: str, engine: str, current_data: dict, forecast_data: dict) -> dict:
+    slots = {}
+    if engine == "open-meteo":
+        hourly = current_data.get("hourly", {})
+        h_times = hourly.get("time", [])
+        h_temps = hourly.get("temperature_2m", [])
+        h_codes = hourly.get("weather_code", [])
+        h_probs = hourly.get("precipitation_probability", [])
+        
+        for idx, t_str in enumerate(h_times):
+            if t_str.startswith(target_date):
+                hour_part = t_str.split("T")[-1]
+                hour = int(hour_part.split(":")[0])
+                c_temp = round(h_temps[idx], 1) if idx < len(h_temps) else 0
+                c_code = h_codes[idx] if idx < len(h_codes) else 0
+                c_cond = WMO_CODES.get(c_code, "Clear")
+                c_prob = h_probs[idx] if idx < len(h_probs) and h_probs[idx] is not None else 0
+                
+                if hour in [6, 7, 8, 9] and "morning" not in slots:
+                    slots["morning"] = {"time": f"{hour:02d}:00", "temp": c_temp, "cond": c_cond, "prob": c_prob}
+                elif hour in [12, 13, 14, 15] and "afternoon" not in slots:
+                    slots["afternoon"] = {"time": f"{hour:02d}:00", "temp": c_temp, "cond": c_cond, "prob": c_prob}
+                elif hour in [17, 18, 19] and "evening" not in slots:
+                    slots["evening"] = {"time": f"{hour:02d}:00", "temp": c_temp, "cond": c_cond, "prob": c_prob}
+                elif hour in [20, 21, 22, 23] and "night" not in slots:
+                    slots["night"] = {"time": f"{hour:02d}:00", "temp": c_temp, "cond": c_cond, "prob": c_prob}
+                    
+    elif forecast_data and "list" in forecast_data:
+        for item in forecast_data["list"]:
+            dt_txt = item.get("dt_txt", "")
+            if dt_txt.startswith(target_date):
+                hour_str = dt_txt.split(" ")[-1][:5]
+                hour = int(hour_str.split(":")[0])
+                c_temp = round(item.get("main", {}).get("temp", 0), 1)
+                c_cond = item.get("weather", [{}])[0].get("description", "Clear").title()
+                c_prob = int(item.get("pop", 0) * 100)
+                
+                if hour in [6, 9] and "morning" not in slots:
+                    slots["morning"] = {"time": hour_str, "temp": c_temp, "cond": c_cond, "prob": c_prob}
+                elif hour in [12, 15] and "afternoon" not in slots:
+                    slots["afternoon"] = {"time": hour_str, "temp": c_temp, "cond": c_cond, "prob": c_prob}
+                elif hour in [18] and "evening" not in slots:
+                    slots["evening"] = {"time": hour_str, "temp": c_temp, "cond": c_cond, "prob": c_prob}
+                elif hour in [21, 0] and "night" not in slots:
+                    slots["night"] = {"time": hour_str, "temp": c_temp, "cond": c_cond, "prob": c_prob}
+                    
+    return slots
+
+# =============================================================================
+# 9. QUESTION-SPECIFIC WEATHER INTELLIGENCE ANALYSIS & REASONING
+# Accurately answers Date-Wise & Time-Wise Forecasts, Rain, Storms, Temperatures!
 # =============================================================================
 def build_weather_analysis(query: str, engine: str, current_data: dict, forecast_data: dict, lang_code: str) -> dict:
     q_lower = query.lower()
@@ -535,7 +654,7 @@ def build_weather_analysis(query: str, engine: str, current_data: dict, forecast
                 if date_str not in day_map:
                     day_map[date_str] = []
                 day_map[date_str].append(item)
-            for d_str, items in list(day_map.items())[:6]:
+            for d_str, items in list(day_map.items()):
                 daily_times.append(d_str)
                 daily_max.append(max(it["main"]["temp_max"] for it in items))
                 daily_min.append(min(it["main"]["temp_min"] for it in items))
@@ -547,32 +666,86 @@ def build_weather_analysis(query: str, engine: str, current_data: dict, forecast
     location_label = f"{city_name} ({full_country_name})" if full_country_name else city_name
 
     # -------------------------------------------------------------------------
-    # INTENT 1: 5-DAY DETAILED FORECAST
-    # Triggered when user asks for 5-day forecast, overview, week forecast, etc.
+    # INTENT 1: DYNAMIC N-DAY DATE-WISE & TIME-WISE FORECAST
+    # Answers ANY requested number of days (1 to 16 days) with date & time slots!
     # -------------------------------------------------------------------------
-    has_today_only = any(w in q_lower for w in ["today", "aaj", "આજે", "आज", "current", "now", "હાલ", "hal"]) and not any(
-        k in q_lower for k in ["5", "૫", "५", "week", "next", "upcoming", "forecast", "આગાહી", "पूर्वानुमान"]
-    )
+    req_days, is_timewise = extract_requested_days(query)
 
-    is_5day_forecast = (not has_today_only) and any(k in q_lower for k in [
-        "5 day", "5-day", "5 days", "five day", "five days", "next 5 days", "next 5", "5day", "5days", "upcoming",
-        "5 divas", "૫ divas", "panch divas", "5divas", "paanch divas", "next divas", "aagahi", "agahi",
-        "5 દિવસ", "૫ દિવસ", "પાંચ દિવસ", "આગાહી", "૫-દિવસ", "પાંચ-દિવસ", "સંપૂર્ણ", "આગામી", "હવામાન આગાહી",
-        "5 दिन", "५ दिन", "5 दिनों", "५ दिनों", "पांच दिन", "पूर्वानुमान", "मौसम पूर्वानुमान",
-        "forecast", "forecasting", "overview", "week", "weekly", "outlook"
-    ])
+    is_forecast_query = any(k in q_lower for k in [
+        "day", "days", "divas", "divaso", "din", "dino", "દિવસે", "દિવસ", "દિવસો", "दिन", "दिनों",
+        "forecast", "forecasting", "આગાહી", "aagahi", "agahi", "पूर्वानुमान", "मौसम पूर्वानुमान",
+        "overview", "week", "weekly", "outlook", "upcoming", "date", "date-wise", "datewise", "તારીખ", "તારીખવાર",
+        "time", "time-wise", "timewise", "hourly", "સમય", "સમયવાર", "કલાકવાર", "समय", "समयवार", "कल", "kale"
+    ]) and not any(k in q_lower for k in ["rain in ahmedabad next 2 days", "rainfall tomorrow", "will it rain"])
 
-    if is_5day_forecast and len(daily_times) > 1:
-        narrative = f"📅 5-Day Detailed Weather Forecast for {location_label}:\n\n"
-        for idx, i in enumerate(range(1, min(6, len(daily_times))), start=1):
-            d_time = daily_times[i]
-            d_max = round(daily_max[i], 1) if i < len(daily_max) else temp
-            d_min = round(daily_min[i], 1) if i < len(daily_min) else temp
-            d_cond = WMO_CODES.get(daily_codes[i], "Clear") if i < len(daily_codes) else condition
-            d_prob = daily_prob[i] if i < len(daily_prob) and daily_prob[i] is not None else 0
-            narrative += f"• Day {idx} ({d_time}): High {d_max}°C / Low {d_min}°C | {d_cond} | Rain Chance: {d_prob}%\n"
+    if is_forecast_query and len(daily_times) > 0:
+        is_today = any(w in q_lower for w in ["today", "aaje", "aaj", "આજે", "आज"])
 
-        narrative += f"\nSummary: The 5-day outlook shows overall stable atmospheric conditions for {city_name}. Current temperature is {temp}°C with {humidity}% humidity."
+        if req_days == 1:
+            target_idx = 0 if is_today and len(daily_times) > 0 else (1 if len(daily_times) > 1 else 0)
+            d_date = daily_times[target_idx]
+            try:
+                dt_obj = datetime.date.fromisoformat(d_date)
+                day_name = dt_obj.strftime("%A")
+            except Exception:
+                day_name = ""
+            date_heading = f"{d_date} ({day_name})" if day_name else d_date
+            d_max = round(daily_max[target_idx], 1) if target_idx < len(daily_max) else temp
+            d_min = round(daily_min[target_idx], 1) if target_idx < len(daily_min) else temp
+            d_cond = WMO_CODES.get(daily_codes[target_idx], "Clear") if target_idx < len(daily_codes) else condition
+            d_prob = daily_prob[target_idx] if target_idx < len(daily_prob) and daily_prob[target_idx] is not None else 0
+
+            slots = extract_time_slots_for_date(d_date, engine, current_data, forecast_data)
+
+            narrative = (
+                f"📅 Detailed Date & Time-Wise Weather Prediction for {location_label} [{date_heading}]:\n\n"
+                f"• Full Day Summary: High of {d_max}°C / Low of {d_min}°C | {d_cond} | Rain Chance: {d_prob}%\n\n"
+                f"⏰ Time-Wise Hourly Forecast:\n"
+            )
+            if "morning" in slots:
+                narrative += f"• 🌅 Morning ({slots['morning']['time']}): {slots['morning']['temp']}°C | {slots['morning']['cond']} | Rain: {slots['morning']['prob']}%\n"
+            if "afternoon" in slots:
+                narrative += f"• ☀️ Afternoon ({slots['afternoon']['time']}): {slots['afternoon']['temp']}°C | {slots['afternoon']['cond']} | Rain: {slots['afternoon']['prob']}%\n"
+            if "evening" in slots:
+                narrative += f"• 🌆 Evening ({slots['evening']['time']}): {slots['evening']['temp']}°C | {slots['evening']['cond']} | Rain: {slots['evening']['prob']}%\n"
+            if "night" in slots:
+                narrative += f"• 🌙 Night ({slots['night']['time']}): {slots['night']['temp']}°C | {slots['night']['cond']} | Rain: {slots['night']['prob']}%\n"
+
+            narrative += f"\nCurrent conditions: {condition} at {temp}°C with {humidity}% humidity."
+
+        else:
+            narrative = f"📅 {req_days}-Day Detailed Date-Wise & Time-Wise Weather Prediction for {location_label}:\n\n"
+            max_limit = min(req_days + 1, len(daily_times))
+            for idx, i in enumerate(range(1, max_limit), start=1):
+                d_date = daily_times[i]
+                try:
+                    dt_obj = datetime.date.fromisoformat(d_date)
+                    day_name = dt_obj.strftime("%A")
+                except Exception:
+                    day_name = ""
+                date_heading = f"{d_date} ({day_name})" if day_name else d_date
+                d_max = round(daily_max[i], 1) if i < len(daily_max) else temp
+                d_min = round(daily_min[i], 1) if i < len(daily_min) else temp
+                d_cond = WMO_CODES.get(daily_codes[i], "Clear") if i < len(daily_codes) else condition
+                d_prob = daily_prob[i] if i < len(daily_prob) and daily_prob[i] is not None else 0
+
+                narrative += f"• Day {idx} [Date: {date_heading}]: High {d_max}°C / Low {d_min}°C | {d_cond} | Rain Chance: {d_prob}%\n"
+
+                if is_timewise or req_days <= 5:
+                    slots = extract_time_slots_for_date(d_date, engine, current_data, forecast_data)
+                    slot_items = []
+                    if "morning" in slots:
+                        slot_items.append(f"Morning ({slots['morning']['time']}): {slots['morning']['temp']}°C ({slots['morning']['cond']})")
+                    if "afternoon" in slots:
+                        slot_items.append(f"Afternoon ({slots['afternoon']['time']}): {slots['afternoon']['temp']}°C ({slots['afternoon']['cond']})")
+                    if "evening" in slots:
+                        slot_items.append(f"Evening ({slots['evening']['time']}): {slots['evening']['temp']}°C")
+                    if "night" in slots:
+                        slot_items.append(f"Night ({slots['night']['time']}): {slots['night']['temp']}°C")
+                    if slot_items:
+                        narrative += f"  ⏰ Time Slots: {' | '.join(slot_items)}\n"
+
+            narrative += f"\nSummary: The {req_days}-day weather model predicts consistent atmospheric conditions for {city_name}. Current temperature is {temp}°C with {humidity}% humidity."
 
     # -------------------------------------------------------------------------
     # INTENT 2: RAINFALL & RAIN PREDICTION (TOMORROW, NEXT 2 DAYS)
@@ -706,8 +879,11 @@ with st.sidebar:
     btn_temp1 = st.button(f"Current temperature & humidity in {selected_target_city}?")
     btn_temp2 = st.button(f"Will it be very hot or cold in {selected_target_city}?")
 
-    st.markdown("#### 📊 5-Day Complete Overview")
-    btn_overview = st.button(f"5-day complete weather overview for {selected_target_city}")
+    st.markdown("#### 📅 Date-Wise & Time-Wise Predictions")
+    btn_overview = st.button(f"5-Day Complete Weather Overview for {selected_target_city}")
+    btn_3day = st.button(f"3-Day Date & Time-Wise Prediction for {selected_target_city}")
+    btn_7day = st.button(f"7-Day (1 Week) Complete Forecast for {selected_target_city}")
+    btn_14day = st.button(f"14-Day (2 Weeks) Outlook for {selected_target_city}")
 
 prompt_query = ""
 if btn_rain1:
@@ -724,6 +900,12 @@ elif btn_temp2:
     prompt_query = f"Will it be very hot or cold in {selected_target_city} this week?"
 elif btn_overview:
     prompt_query = f"Give me a 5-day complete weather forecast for {selected_target_city}"
+elif btn_3day:
+    prompt_query = f"3 days date and time wise forecast for {selected_target_city}"
+elif btn_7day:
+    prompt_query = f"7 days date wise weather forecast for {selected_target_city}"
+elif btn_14day:
+    prompt_query = f"14 days date wise weather forecast for {selected_target_city}"
 
 # =============================================================================
 # 10. MAIN APP HEADER
