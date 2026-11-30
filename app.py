@@ -21,6 +21,7 @@ st.set_page_config(
 # =============================================================================
 # 2. DESIGN SYSTEM & PROFESSIONAL UI STYLING (CSS)
 # Clean spacing, balanced margins, modern glassmorphism dark aesthetic
+# Responsive 5-column metrics dashboard (no single card falling down)
 # =============================================================================
 st.markdown("""
 <style>
@@ -63,7 +64,7 @@ st.markdown("""
         padding-right: 1.1rem !important;
     }
 
-    /* App Header Banner - Clean and minimalist (No extra copilot badge) */
+    /* App Header Banner */
     .app-header {
         background: linear-gradient(135deg, rgba(20, 33, 61, 0.7) 0%, rgba(13, 21, 38, 0.7) 100%);
         border: 1px solid var(--border-subtle);
@@ -100,20 +101,30 @@ st.markdown("""
         backdrop-filter: blur(10px) !important;
     }
 
-    /* Metric Dashboard Grid inside Assistant Response */
+    /* Metric Dashboard Grid - Perfect 5-column balanced row */
     .metrics-dashboard {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-        gap: 10px;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 8px;
         margin: 10px 0 14px 0;
     }
+    @media (max-width: 768px) {
+        .metrics-dashboard {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
     .metric-pill {
         background: rgba(14, 23, 42, 0.75);
         border: 1px solid rgba(255, 255, 255, 0.08);
         border-radius: 12px;
-        padding: 9px 12px;
+        padding: 10px 8px;
         text-align: center;
         transition: transform 0.15s ease, border-color 0.15s ease;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-height: 72px;
     }
     .metric-pill:hover {
         border-color: var(--border-focus);
@@ -122,51 +133,18 @@ st.markdown("""
     .metric-label {
         font-size: 0.72rem;
         text-transform: uppercase;
-        letter-spacing: 0.6px;
+        letter-spacing: 0.5px;
         color: var(--text-secondary);
         font-weight: 600;
+        margin-bottom: 4px;
     }
     .metric-value {
-        font-size: 1.22rem;
+        font-size: 1.12rem;
         font-weight: 700;
         color: var(--accent-cyan);
         font-family: 'JetBrains Mono', monospace;
-        margin-top: 2px;
-    }
-
-    /* Forecast Timeline Cards */
-    .forecast-grid {
-        display: flex;
-        gap: 8px;
-        overflow-x: auto;
-        padding-bottom: 6px;
-        margin: 10px 0 14px 0;
-    }
-    .forecast-card {
-        background: #0f192d;
-        border: 1px solid rgba(255, 255, 255, 0.06);
-        border-radius: 10px;
-        padding: 8px 12px;
-        min-width: 105px;
-        text-align: center;
-        flex: 1;
-    }
-    .forecast-time {
-        font-size: 0.72rem;
-        color: #94a3b8;
-    }
-    .forecast-temp {
-        font-size: 1rem;
-        font-weight: 700;
-        color: #f1f5f9;
-        margin: 3px 0;
-    }
-    .forecast-desc {
-        font-size: 0.7rem;
-        color: #38bdf8;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
+        line-height: 1.2;
+        word-break: break-word;
     }
 
     /* Audio Player Card */
@@ -242,7 +220,8 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # =============================================================================
-# 3. MULTILINGUAL SUPPORT (GUJARATI, HINDI, ENGLISH, FRENCH, SPANISH)
+# 3. MULTILINGUAL SUPPORT & LOCALIZED LABELS DICTIONARY
+# Every single detail (labels, city, country, status) translates to chosen language
 # =============================================================================
 LANGUAGES = {
     "English": {"code": "en", "native": "English", "flag": "🇬🇧"},
@@ -252,8 +231,72 @@ LANGUAGES = {
     "Spanish": {"code": "es", "native": "Español", "flag": "🇪🇸"}
 }
 
+# Card Labels translated into each language
+UI_LABELS = {
+    "en": {
+        "location": "Location",
+        "temperature": "Temperature",
+        "sky_condition": "Sky Condition",
+        "humidity": "Humidity",
+        "wind_speed": "Wind Speed",
+        "spoken_narration": "Spoken Narration"
+    },
+    "gu": {
+        "location": "સ્થળ",
+        "temperature": "તાપમાન",
+        "sky_condition": "આકાશની સ્થિતિ",
+        "humidity": "ભેજ",
+        "wind_speed": "પવનની ગતિ",
+        "spoken_narration": "ગુજરાતી અવાજ"
+    },
+    "hi": {
+        "location": "स्थान",
+        "temperature": "तापमान",
+        "sky_condition": "आसमान की स्थिति",
+        "humidity": "नमी",
+        "wind_speed": "हवा की गति",
+        "spoken_narration": "हिंदी आवाज"
+    },
+    "fr": {
+        "location": "Lieu",
+        "temperature": "Température",
+        "sky_condition": "Conditions météo",
+        "humidity": "Humidité",
+        "wind_speed": "Vitesse du vent",
+        "spoken_narration": "Voix française"
+    },
+    "es": {
+        "location": "Ubicación",
+        "temperature": "Temperatura",
+        "sky_condition": "Estado del cielo",
+        "humidity": "Humedad",
+        "wind_speed": "Velocidad del viento",
+        "spoken_narration": "Voz en español"
+    }
+}
+
+# Country code mapper: Replaces cryptic codes like 'IN' with full localized country names
+COUNTRY_NAMES = {
+    "IN": {"en": "India", "gu": "ભારત", "hi": "भारत", "fr": "Inde", "es": "India"},
+    "US": {"en": "USA", "gu": "અમેરિકા", "hi": "अमेरिका", "fr": "États-Unis", "es": "EE. UU."},
+    "GB": {"en": "UK", "gu": "બ્રિટન", "hi": "ब्रिटेन", "fr": "Royaume-Uni", "es": "Reino Unido"},
+    "FR": {"en": "France", "gu": "ફ્રાન્સ", "hi": "फ्रांस", "fr": "France", "es": "Francia"},
+    "ES": {"en": "Spain", "gu": "સ્પેન", "hi": "સ્પેન", "fr": "Espagne", "es": "España"},
+    "AE": {"en": "UAE", "gu": "યુએઈ", "hi": "यूएई", "fr": "Émirats arabes unis", "es": "EAU"},
+    "CA": {"en": "Canada", "gu": "કેનેડા", "hi": "कनाडा", "fr": "Canada", "es": "Canadá"},
+    "AU": {"en": "Australia", "gu": "ઓસ્ટ્રેલિયા", "hi": "ऑस्ट्रेलिया", "fr": "Australie", "es": "Australia"},
+    "DE": {"en": "Germany", "gu": "જર્મની", "hi": "जर्मनी", "fr": "Allemagne", "es": "Alemania"},
+    "JP": {"en": "Japan", "gu": "જાપાન", "hi": "जापान", "fr": "Japon", "es": "Japón"},
+}
+
+def get_country_name(country_code: str, lang_code: str) -> str:
+    code = (country_code or "").upper().strip()
+    if code in COUNTRY_NAMES:
+        return COUNTRY_NAMES[code].get(lang_code, COUNTRY_NAMES[code]["en"])
+    return code
+
 # =============================================================================
-# 4. BULLETPROOF TRANSLATION (NO "SERVICE BUSY" EVER)
+# 4. BULLETPROOF TRANSLATION SYSTEM
 # =============================================================================
 def translate_to_language(text: str, target_code: str) -> str:
     if not text or target_code == "en":
@@ -295,7 +338,7 @@ def translate_to_language(text: str, target_code: str) -> str:
     return text
 
 # =============================================================================
-# 5. VOICE AUDIO SYNTHESIS (gTTS) - SPEAKS IN ANY SELECTED LANGUAGE
+# 5. VOICE AUDIO SYNTHESIS (gTTS)
 # =============================================================================
 def generate_voice_audio(text: str, lang_code: str) -> bytes:
     try:
@@ -318,7 +361,6 @@ def generate_voice_audio(text: str, lang_code: str) -> bytes:
 # =============================================================================
 # 6. COMPREHENSIVE CITY EXTRACTION ENGINE
 # Guarantees that "kya", "shu", "me", "ma" are NEVER mistaken for city names.
-# Always extracts the real city (Ahmedabad, Rajkot, Surat, Mumbai, etc.)
 # =============================================================================
 POPULAR_CITIES = {
     # Gujarat Cities & Towns
@@ -327,7 +369,7 @@ POPULAR_CITIES = {
     "bharuch", "porbandar", "gandhidham", "bhuj", "navsari", "valsad", "vapi",
     "mehsana", "patan", "palanpur", "godhra", "himatnagar", "amreli", "botad",
     "veraval", "somnath", "dwarka", "ankleshwar", "deesa", "modasa", "gondal",
-    "jetpur", "dhoraji", "keshod", "una", "mandvi", "mandvi", "mundra", "khambhat",
+    "jetpur", "dhoraji", "keshod", "una", "mandvi", "mundra", "khambhat",
     
     # Major Indian Metro Cities & Capitals
     "mumbai", "delhi", "new delhi", "bengaluru", "bangalore", "chennai", "kolkata",
@@ -405,7 +447,6 @@ def extract_city(query: str) -> str:
 
 # =============================================================================
 # 7. DUAL-ENGINE WEATHER FETCHER (OPENWEATHERMAP + OPEN-METEO FALLBACK)
-# Ensures Ahmedabad, Rajkot, Chennai, etc. NEVER fail even with missing/invalid key
 # =============================================================================
 WMO_CODES = {
     0: "Clear sky", 1: "Mainly clear", 2: "Partly cloudy", 3: "Overcast",
@@ -418,11 +459,6 @@ WMO_CODES = {
 }
 
 def fetch_weather_unified(city: str, api_key: str):
-    """
-    1. Tries OpenWeatherMap first if api_key is present and active.
-    2. If OpenWeatherMap returns 401 or fails, automatically uses Open-Meteo
-       so the user NEVER gets an error!
-    """
     # 1. Try OpenWeatherMap if key is provided
     if api_key and len(api_key.strip()) > 10:
         try:
@@ -443,18 +479,15 @@ def fetch_weather_unified(city: str, api_key: str):
         if geo_res.status_code == 200:
             geo_data = geo_res.json()
             if "results" in geo_data and len(geo_data["results"]) > 0:
-                # Prioritize major cities and Indian cities with highest population
                 results = sorted(geo_data["results"], key=lambda r: (r.get("country_code", "").upper() == "IN", r.get("population", 0)), reverse=True)
                 loc = results[0]
                 lat, lon = loc["latitude"], loc["longitude"]
                 resolved_city = loc.get("name", city)
                 country = loc.get("country_code", loc.get("country", "")).upper()
 
-                # Fetch comprehensive weather
                 weather_url = (
                     f"https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}"
                     f"&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m"
-                    f"&hourly=temperature_2m,weather_code,precipitation_probability,precipitation"
                     f"&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum"
                     f"&timezone=auto"
                 )
@@ -470,14 +503,14 @@ def fetch_weather_unified(city: str, api_key: str):
     return None, None, None, f"City not found: {city}. Please check the city spelling."
 
 # =============================================================================
-# 8. WEATHER INTELLIGENCE ANALYSIS & REASONING
+# 8. WEATHER INTELLIGENCE ANALYSIS & REASONING (WITH FULL COUNTRY NAMES)
 # =============================================================================
-def build_weather_analysis(query: str, engine: str, current_data: dict, forecast_data: dict) -> dict:
+def build_weather_analysis(query: str, engine: str, current_data: dict, forecast_data: dict, lang_code: str) -> dict:
     q_lower = query.lower()
 
     if engine == "open-meteo":
         city_name = current_data.get("custom_city", "City")
-        country = current_data.get("custom_country", "")
+        country_code = current_data.get("custom_country", "")
         curr = current_data.get("current", {})
         temp = round(curr.get("temperature_2m", 0), 1)
         feels_like = round(curr.get("apparent_temperature", temp), 1)
@@ -486,11 +519,9 @@ def build_weather_analysis(query: str, engine: str, current_data: dict, forecast
         wmo_code = curr.get("weather_code", 0)
         condition = WMO_CODES.get(wmo_code, "Clear")
 
-        # 5-day / hourly forecast inspect
         has_thunderstorm = False
         has_rain = False
         rain_volume = 0.0
-        forecast_cards = []
 
         daily = current_data.get("daily", {})
         daily_codes = daily.get("weather_code", [])
@@ -503,22 +534,9 @@ def build_weather_analysis(query: str, engine: str, current_data: dict, forecast
         for r in daily_rain:
             rain_volume += r or 0.0
 
-        hourly = current_data.get("hourly", {})
-        times = hourly.get("time", [])[:8:2]  # Next 4 intervals
-        temps = hourly.get("temperature_2m", [])[:8:2]
-        codes = hourly.get("weather_code", [])[:8:2]
-        for t, temp_val, code_val in zip(times, temps, codes):
-            label = t.split("T")[1][:5] if "T" in t else t
-            forecast_cards.append({
-                "time": label,
-                "temp": round(temp_val, 1),
-                "desc": WMO_CODES.get(code_val, "Clear")
-            })
-
     else:
-        # OpenWeatherMap data format
         city_name = current_data.get("name", "")
-        country = current_data.get("sys", {}).get("country", "")
+        country_code = current_data.get("sys", {}).get("country", "")
         temp = round(current_data.get("main", {}).get("temp", 0), 1)
         feels_like = round(current_data.get("main", {}).get("feels_like", 0), 1)
         humidity = current_data.get("main", {}).get("humidity", 0)
@@ -528,16 +546,11 @@ def build_weather_analysis(query: str, engine: str, current_data: dict, forecast
         has_thunderstorm = False
         has_rain = False
         rain_volume = 0.0
-        forecast_cards = []
 
         if forecast_data and "list" in forecast_data:
-            for idx, item in enumerate(forecast_data["list"]):
-                dt_txt = item.get("dt_txt", "")
-                f_temp = round(item.get("main", {}).get("temp", 0), 1)
+            for item in forecast_data["list"]:
                 w_info = item.get("weather", [{}])[0]
                 f_main = w_info.get("main", "").lower()
-                f_desc = w_info.get("description", "").title()
-
                 if "thunderstorm" in f_main:
                     has_thunderstorm = True
                 if "rain" in f_main or "drizzle" in f_main:
@@ -545,25 +558,21 @@ def build_weather_analysis(query: str, engine: str, current_data: dict, forecast
                     if "rain" in item and "3h" in item["rain"]:
                         rain_volume += item["rain"]["3h"]
 
-                if idx < 5:
-                    time_label = dt_txt.split(" ")[1][:5] if " " in dt_txt else dt_txt
-                    forecast_cards.append({
-                        "time": time_label,
-                        "temp": f_temp,
-                        "desc": f_desc
-                    })
+    # Localize full country name (e.g. 'India' or 'ભારત' instead of 'IN')
+    full_country_name = get_country_name(country_code, lang_code)
+    location_label = f"{city_name} ({full_country_name})" if full_country_name else city_name
 
     # Query Intent 1: Thunderstorm
     if any(k in q_lower for k in ["thunderstorm", "storm", "lightning", "risk", "વાવાઝોડું", "तूफान"]):
         if has_thunderstorm:
             narrative = (
-                f"Thunderstorm Alert for {city_name}, {country}: "
+                f"Thunderstorm Alert for {location_label}: "
                 f"Looking at the meteorological forecast, there is an active risk of thunderstorms with lightning and heavy showers. "
                 f"Current temperature is {temp}°C with {humidity}% humidity. Please exercise caution and remain indoors during storm hours."
             )
         else:
             narrative = (
-                f"Clear forecast for {city_name}, {country}: "
+                f"Clear forecast for {location_label}: "
                 f"No major risk of thunderstorms detected in the upcoming forecast. "
                 f"Current skies are {condition} with a temperature of {temp}°C (feels like {feels_like}°C) and wind speeds around {wind_speed} m/s."
             )
@@ -572,20 +581,20 @@ def build_weather_analysis(query: str, engine: str, current_data: dict, forecast
     elif any(k in q_lower for k in ["rain", "rainfall", "precipitation", "વરસાદ", "बारिश"]):
         if has_rain:
             narrative = (
-                f"Rain Forecast for {city_name}, {country}: "
+                f"Rain Forecast for {location_label}: "
                 f"Precipitation is expected with estimated cumulative rainfall of {round(rain_volume, 1)} mm. "
                 f"Current conditions are {condition} at {temp}°C with {humidity}% humidity. Remember to carry an umbrella!"
             )
         else:
             narrative = (
-                f"No significant rain expected in {city_name}, {country} over the upcoming forecast period. "
+                f"No significant rain expected in {location_label} over the upcoming forecast period. "
                 f"Skies are mostly showing {condition}. Current temperature is {temp}°C with gentle winds at {wind_speed} m/s."
             )
 
     # Query Intent 3: Temperature / Heat
     elif any(k in q_lower for k in ["temperature", "hot", "cold", "heat", "heatwave", "તાપમાન", "ગરમી", "ઠંડી"]):
         narrative = (
-            f"Temperature report for {city_name}, {country}: "
+            f"Temperature report for {location_label}: "
             f"The current temperature is {temp}°C with a 'feels-like' index of {feels_like}°C. "
             f"Relative humidity is {humidity}% and sky condition is {condition}."
         )
@@ -593,21 +602,21 @@ def build_weather_analysis(query: str, engine: str, current_data: dict, forecast
     # General Weather Summary
     else:
         narrative = (
-            f"Weather update for {city_name}, {country}: "
+            f"Weather update for {location_label}: "
             f"Currently experiencing {condition}. The temperature is {temp}°C (feels like {feels_like}°C), "
             f"relative humidity stands at {humidity}%, and wind speed is {wind_speed} m/s."
         )
 
     return {
         "city": city_name,
-        "country": country,
+        "country": full_country_name,
+        "country_code": country_code,
         "temp": temp,
         "feels_like": feels_like,
         "humidity": humidity,
         "wind_speed": wind_speed,
         "condition": condition,
-        "narrative": narrative,
-        "forecast_timeline": forecast_cards
+        "narrative": narrative
     }
 
 # =============================================================================
@@ -616,7 +625,6 @@ def build_weather_analysis(query: str, engine: str, current_data: dict, forecast
 with st.sidebar:
     st.markdown("### ⚙️ Settings")
 
-    # API Key retrieval from Streamlit secrets or user input
     secret_key = ""
     try:
         secret_key = st.secrets.get("OPENWEATHER_API_KEY", "")
@@ -646,22 +654,18 @@ with st.sidebar:
 
     selected_target_city = st.text_input("Target City for Quick Questions", value="Ahmedabad")
 
-    # Question Type 1: Rain & Precipitation
     st.markdown("#### 🌧️ Rain & Precipitation")
     btn_rain1 = st.button(f"Will it rain tomorrow in {selected_target_city}?")
     btn_rain2 = st.button(f"Rain forecast for next 2 days in {selected_target_city}?")
 
-    # Question Type 2: Thunderstorm & Severe Alerts
     st.markdown("#### ⚡ Storm & Thunderstorm Alerts")
     btn_storm1 = st.button(f"Is {selected_target_city} at risk of thunderstorm this week?")
     btn_storm2 = st.button(f"Any severe storm or lightning alert for {selected_target_city}?")
 
-    # Question Type 3: Temperature & Heat
     st.markdown("#### 🌡️ Temperature & Heatwave")
     btn_temp1 = st.button(f"Current temperature & humidity in {selected_target_city}?")
     btn_temp2 = st.button(f"Will it be very hot or cold in {selected_target_city}?")
 
-    # Question Type 4: 5-Day Overview
     st.markdown("#### 📊 5-Day Complete Overview")
     btn_overview = st.button(f"5-day complete weather overview for {selected_target_city}")
 
@@ -682,7 +686,7 @@ elif btn_overview:
     prompt_query = f"Give me a 5-day complete weather forecast for {selected_target_city}"
 
 # =============================================================================
-# 10. MAIN APP HEADER (NO COPILOT BADGE)
+# 10. MAIN APP HEADER
 # =============================================================================
 st.markdown("""
 <div class="app-header">
@@ -694,6 +698,9 @@ st.markdown("""
 if "chat_messages" not in st.session_state:
     st.session_state.chat_messages = []
 
+# Fetch active UI labels for current language
+labels = UI_LABELS.get(current_lang, UI_LABELS["en"])
+
 # Display Message History
 for msg in st.session_state.chat_messages:
     if msg["role"] == "user":
@@ -704,29 +711,33 @@ for msg in st.session_state.chat_messages:
             if msg.get("is_error"):
                 st.markdown(f'<div class="status-card-warning">⚠️ {msg["content"]}</div>', unsafe_allow_html=True)
             else:
-                # 1. Metric Cards Dashboard (Rendered cleanly without markdown indentation)
+                # Localized Metric Cards Dashboard
                 if "data" in msg and msg["data"]:
                     d = msg["data"]
+                    msg_lang = msg.get("lang_code", current_lang)
+                    msg_labels = UI_LABELS.get(msg_lang, UI_LABELS["en"])
+                    
+                    loc_display = d.get("localized_loc", f"{d['city']}, {d['country']}")
+                    cond_display = d.get("localized_cond", d['condition'])
+
                     metrics_html = (
                         '<div class="metrics-dashboard">'
-                        f'<div class="metric-pill"><div class="metric-label">Location</div><div class="metric-value" style="font-size:1.05rem;">{d["city"]}, {d["country"]}</div></div>'
-                        f'<div class="metric-pill"><div class="metric-label">Temperature</div><div class="metric-value">{d["temp"]}°C</div></div>'
-                        f'<div class="metric-pill"><div class="metric-label">Sky Condition</div><div class="metric-value" style="font-size:0.92rem;">{d["condition"]}</div></div>'
-                        f'<div class="metric-pill"><div class="metric-label">Humidity</div><div class="metric-value">{d["humidity"]}%</div></div>'
-                        f'<div class="metric-pill"><div class="metric-label">Wind Speed</div><div class="metric-value">{d["wind_speed"]} m/s</div></div>'
+                        f'<div class="metric-pill"><div class="metric-label">{msg_labels["location"]}</div><div class="metric-value" style="font-size:0.98rem;">{loc_display}</div></div>'
+                        f'<div class="metric-pill"><div class="metric-label">{msg_labels["temperature"]}</div><div class="metric-value">{d["temp"]}°C</div></div>'
+                        f'<div class="metric-pill"><div class="metric-label">{msg_labels["sky_condition"]}</div><div class="metric-value" style="font-size:0.95rem;">{cond_display}</div></div>'
+                        f'<div class="metric-pill"><div class="metric-label">{msg_labels["humidity"]}</div><div class="metric-value">{d["humidity"]}%</div></div>'
+                        f'<div class="metric-pill"><div class="metric-label">{msg_labels["wind_speed"]}</div><div class="metric-value">{d["wind_speed"]} m/s</div></div>'
                         '</div>'
                     )
                     st.markdown(metrics_html, unsafe_allow_html=True)
 
-                # 2. Main Translated Narrative
                 st.markdown(f'<div style="font-size: 1.02rem; line-height: 1.6; color: #f1f5f9; margin-bottom: 8px;">{msg["content"]}</div>', unsafe_allow_html=True)
 
-                # 3. Voice Audio Player
                 if msg.get("audio"):
                     audio_html = (
                         '<div class="audio-player-card">'
                         '<div class="audio-header">'
-                        '<span>🔊 Spoken Narration</span>'
+                        f'<span>🔊 {msg_labels["spoken_narration"]}</span>'
                         f'<span class="audio-badge">{msg.get("lang_label", "Voice")}</span>'
                         '</div>'
                         '</div>'
@@ -742,17 +753,14 @@ user_input = st.chat_input("Ask any weather question with city name (e.g. Will i
 active_input = prompt_query if prompt_query else user_input
 
 if active_input:
-    # Append User Message
     st.session_state.chat_messages.append({"role": "user", "content": active_input})
     with st.chat_message("user", avatar="🧑"):
         st.markdown(active_input)
 
-    # Extract City Name
     city_name = extract_city(active_input)
     if not city_name:
         city_name = selected_target_city if selected_target_city else "Ahmedabad"
 
-    # Fetch Weather Data (Dual Engine: OpenWeatherMap + Open-Meteo Fallback)
     with st.spinner(f"Analyzing atmospheric patterns for {city_name}..."):
         engine, current_data, forecast_data, fetch_err = fetch_weather_unified(city_name, api_key_input)
 
@@ -764,14 +772,26 @@ if active_input:
         st.session_state.chat_messages.append({"role": "assistant", "content": trans_err, "is_error": True})
         st.stop()
 
-    # Build Weather Analysis
-    analysis = build_weather_analysis(active_input, engine, current_data, forecast_data)
+    # Build Weather Analysis with full localized country name
+    analysis = build_weather_analysis(active_input, engine, current_data, forecast_data, current_lang)
 
     # Translate narrative to selected language
     with st.spinner(f"Translating response into {selected_lang_name}..."):
         translated_text = translate_to_language(analysis["narrative"], current_lang)
 
-    # Generate Voice Speech in that exact language
+    # Localize Card Values to the selected language (City, Country, Sky Condition)
+    localized_city = translate_to_language(analysis["city"], current_lang)
+    country_full = analysis["country"]
+    if country_full:
+        localized_loc = f"{localized_city} ({country_full})"
+    else:
+        localized_loc = localized_city
+    localized_cond = translate_to_language(analysis["condition"], current_lang)
+
+    analysis["localized_loc"] = localized_loc
+    analysis["localized_cond"] = localized_cond
+
+    # Generate Voice Speech
     audio_data = None
     if enable_voice:
         with st.spinner(f"Synthesizing voice audio in {selected_lang_name}..."):
@@ -779,27 +799,24 @@ if active_input:
 
     # Display Assistant Response
     with st.chat_message("assistant", avatar="🤖"):
-        # 1. Metrics Dashboard (Rendered cleanly without markdown indentation)
         live_metrics_html = (
             '<div class="metrics-dashboard">'
-            f'<div class="metric-pill"><div class="metric-label">Location</div><div class="metric-value" style="font-size:1.05rem;">{analysis["city"]}, {analysis["country"]}</div></div>'
-            f'<div class="metric-pill"><div class="metric-label">Temperature</div><div class="metric-value">{analysis["temp"]}°C</div></div>'
-            f'<div class="metric-pill"><div class="metric-label">Sky Condition</div><div class="metric-value" style="font-size:0.92rem;">{analysis["condition"]}</div></div>'
-            f'<div class="metric-pill"><div class="metric-label">Humidity</div><div class="metric-value">{analysis["humidity"]}%</div></div>'
-            f'<div class="metric-pill"><div class="metric-label">Wind Speed</div><div class="metric-value">{analysis["wind_speed"]} m/s</div></div>'
+            f'<div class="metric-pill"><div class="metric-label">{labels["location"]}</div><div class="metric-value" style="font-size:0.98rem;">{localized_loc}</div></div>'
+            f'<div class="metric-pill"><div class="metric-label">{labels["temperature"]}</div><div class="metric-value">{analysis["temp"]}°C</div></div>'
+            f'<div class="metric-pill"><div class="metric-label">{labels["sky_condition"]}</div><div class="metric-value" style="font-size:0.95rem;">{localized_cond}</div></div>'
+            f'<div class="metric-pill"><div class="metric-label">{labels["humidity"]}</div><div class="metric-value">{analysis["humidity"]}%</div></div>'
+            f'<div class="metric-pill"><div class="metric-label">{labels["wind_speed"]}</div><div class="metric-value">{analysis["wind_speed"]} m/s</div></div>'
             '</div>'
         )
         st.markdown(live_metrics_html, unsafe_allow_html=True)
 
-        # 2. Main narrative text
         st.markdown(f'<div style="font-size: 1.02rem; line-height: 1.6; color: #f1f5f9; margin-bottom: 8px;">{translated_text}</div>', unsafe_allow_html=True)
 
-        # 3. Audio player
         if audio_data:
             live_audio_html = (
                 '<div class="audio-player-card">'
                 '<div class="audio-header">'
-                '<span>🔊 Spoken Narration</span>'
+                f'<span>🔊 {labels["spoken_narration"]}</span>'
                 f'<span class="audio-badge">{selected_lang_name}</span>'
                 '</div>'
                 '</div>'
@@ -807,12 +824,12 @@ if active_input:
             st.markdown(live_audio_html, unsafe_allow_html=True)
             st.audio(audio_data, format="audio/mp3")
 
-    # Record message history
     st.session_state.chat_messages.append({
         "role": "assistant",
         "content": translated_text,
         "data": analysis,
         "audio": audio_data,
         "lang_label": selected_lang_name,
+        "lang_code": current_lang,
         "is_error": False
     })
